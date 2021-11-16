@@ -20,7 +20,6 @@ import org.springframework.boot.web.servlet.support.SpringBootServletInitializer
  * @author Mark sunlightcs@gmail.com
  */
 @SpringBootApplication(exclude = {
-	org.activiti.spring.boot.SecurityAutoConfiguration.class,
 	org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration.class
 })
 public class AdminApplication extends SpringBootServletInitializer {

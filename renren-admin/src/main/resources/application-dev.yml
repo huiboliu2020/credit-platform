@@ -3,7 +3,7 @@ spring:
     druid:
       #MySQL
       driver-class-name: com.mysql.cj.jdbc.Driver
-      url: jdbc:mysql://103.89.185.87:3306/carbon_manage?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+      url: jdbc:mysql://103.89.185.87:3306/credit_platform?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
       username: root
       password: pingpu@123
       initial-size: 10
@@ -44,3 +44,10 @@ spring:
         max-wait: -1ms      # 连接池最大阻塞等待时间（使用负值表示没有限制）
         max-idle: 10      # 连接池中的最大空闲连接
         min-idle: 5       # 连接池中的最小空闲连接
+
+#es配置文件
+es:
+  config:
+    nodes: 103.89.185.148:9200,103.89.185.147:9200,103.89.185.149:9200
+    username:
+    password:

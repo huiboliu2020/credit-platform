@@ -37,13 +37,4 @@ public class BusRegionsEntity extends BaseEntity {
 
     @TableField(exist = false)
     private List<BusRegionsEntity> children;
-
-    @ApiModelProperty(value = "人口(万)")
-    private String population;
-
-    @ApiModelProperty(value = "面积（km²）")
-    private String acreage;
-
-    @ApiModelProperty(value = "简介")
-    private String introduction;
 }

@@ -1,7 +1,5 @@
 package io.renren.modules.regions.controller;
 
-import cn.hutool.core.lang.Dict;
-import com.fasterxml.jackson.annotation.JsonView;
 import io.renren.common.annotation.LogOperation;
 import io.renren.common.utils.ConvertUtils;
 import io.renren.common.utils.Result;
@@ -10,9 +8,7 @@ import io.renren.common.validator.ValidatorUtils;
 import io.renren.common.validator.group.AddGroup;
 import io.renren.common.validator.group.DefaultGroup;
 import io.renren.common.validator.group.UpdateGroup;
-import io.renren.modules.carbondetail.service.CarbonDetailService;
 import io.renren.modules.regions.dto.BusRegionsDTO;
-import io.renren.modules.regions.dto.RegionDTO;
 import io.renren.modules.regions.entity.BusRegionsEntity;
 import io.renren.modules.regions.service.BusRegionsService;
 import io.renren.modules.regions.vo.BusRegionsVo;
@@ -26,8 +22,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import springfox.documentation.annotations.ApiIgnore;
 
-import java.math.BigDecimal;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -43,9 +37,6 @@ public class BusRegionsController {
     @Autowired
     private BusRegionsService busRegionsService;
 
-    @Autowired
-    private CarbonDetailService carbonDetailService;
-
     @GetMapping("list")
     @ApiOperation("列表")
     @ApiImplicitParams({
@@ -55,15 +46,6 @@ public class BusRegionsController {
     @RequiresPermissions("regions:busregions:page")
     public Result<List<BusRegionsDTO>> page(@ApiIgnore @RequestParam Map<String, Object> params) {
         List<BusRegionsDTO> list = busRegionsService.getList(params);
-
-        // 循环每个区划，查询区划下碳排放量和碳汇量总合
-        for (BusRegionsDTO busRegionsDTO : list) {
-            Dict dict = Dict.create().set("regionId", busRegionsDTO.getRegionid()).set("year", params.get("year"));
-            Map<String, BigDecimal> map = carbonDetailService.queryRegionCarbonSourceSum(dict);
-            busRegionsDTO.setCarbonDischarge(map.get("carbonDischarge"));
-            busRegionsDTO.setCarbonSink(map.get("carbonSink"));
-        }
-
         return new Result<List<BusRegionsDTO>>().ok(list);
     }
 
@@ -74,14 +56,6 @@ public class BusRegionsController {
         BusRegionsDTO data = busRegionsService.get(id);
         return new Result<BusRegionsDTO>().ok(data);
     }
-
-    @GetMapping("regionid")
-    @ApiOperation("根据上级区划编号获取下级区划列表")
-    public Result<List<RegionDTO>> getRegionsByRegionid(@RequestParam("regionid") String regionid, Integer firstInto) {
-        List<BusRegionsEntity> data = busRegionsService.getRegionsByRegionid(regionid, firstInto);
-        return new Result<List<RegionDTO>>().ok(ConvertUtils.sourceToTarget(data, RegionDTO.class));
-    }
-
 
     @GetMapping("getAll")
     @ApiOperation("获得所有的省市区村集体")

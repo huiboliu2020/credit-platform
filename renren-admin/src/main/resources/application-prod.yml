@@ -3,7 +3,7 @@ spring:
     druid:
       #MySQL
       driver-class-name: com.mysql.cj.jdbc.Driver
-      url: jdbc:mysql://172.16.0.132:3306/carbon_manage?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+      url: jdbc:mysql://172.16.0.132:3306/credit_platform?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
       username: ls
       password: ayiYdQFHj5s
       initial-size: 10
@@ -45,3 +45,10 @@ spring:
         max-idle: 10      # 连接池中的最大空闲连接
         min-idle: 5       # 连接池中的最小空闲连接
 shpfiles: /home/mydev/app/application/landownership/shp_PPP/
+
+#es配置文件
+es:
+  config:
+    nodes: 103.89.185.148:9200,103.89.185.147:9200,103.89.185.149:9200
+    username:
+    password:

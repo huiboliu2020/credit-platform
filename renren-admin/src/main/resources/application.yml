@@ -4,7 +4,7 @@ server:
     uri-encoding: UTF-8
     max-threads: 1000
     min-spare-threads: 30
-  port: 8848
+  port: 8899
   servlet:
     context-path: /
     session:
@@ -23,8 +23,6 @@ spring:
       max-file-size: 100MB
       max-request-size: 100MB
       enabled: true
-  activiti:
-    check-process-definitions: false
 
 # 是否开启redis缓存  true开启   false关闭
 renren.redis.open: true
@@ -46,3 +44,10 @@ mybatis-plus:
     cache-enabled: false
     call-setters-on-nulls: true
     jdbc-type-for-null: 'null'
+
+#es配置文件
+es:
+  config:
+    nodes: 103.89.185.148:9200,103.89.185.147:9200,103.89.185.149:9200
+    username:
+    password:

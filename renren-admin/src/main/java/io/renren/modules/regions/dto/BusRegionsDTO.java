@@ -46,19 +46,4 @@ public class BusRegionsDTO implements Serializable {
 
     @ApiModelProperty(value = "是否有子节点")
     private Boolean hasChildren;
-
-    @ApiModelProperty(value = "人口(万)")
-    private String population;
-
-    @ApiModelProperty(value = "面积（km²）")
-    private String acreage;
-
-    @ApiModelProperty(value = "简介")
-    private String introduction;
-
-    @ApiModelProperty(value = "碳排放量")
-    private BigDecimal carbonDischarge;
-
-    @ApiModelProperty(value = "碳汇量")
-    private BigDecimal carbonSink;
 }

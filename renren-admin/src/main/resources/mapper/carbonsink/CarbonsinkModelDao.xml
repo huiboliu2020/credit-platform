@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="io.renren.modules.carbonsink.dao.CarbonsinkModelDao">
+
+    <resultMap type="io.renren.modules.carbonsink.entity.CarbonsinkModelEntity" id="carbonsinkModelMap">
+        <result property="id" column="id"/>
+        <result property="modelName" column="model_name"/>
+        <result property="landTypeId" column="land_type_id"/>
+        <result property="plantTypeId" column="plant_type_id"/>
+        <result property="coefficient" column="coefficient"/>
+        <result property="waterContent" column="water_content"/>
+        <result property="carbonRate" column="carbon_rate"/>
+        <result property="factor" column="factor"/>
+        <result property="carbonVolume" column="carbon_volume"/>
+        <result property="thermalBelts" column="thermal_belts"/>
+        <result property="unit" column="unit"/>
+        <result property="years" column="years"/>
+        <result property="attachments" column="attachments"/>
+        <result property="remark" column="remark"/>
+        <result property="creator" column="creator"/>
+        <result property="createDate" column="create_date"/>
+    </resultMap>
+
+    <select id="getList" resultType="io.renren.modules.carbonsink.dto.CarbonsinkModelDTO">
+        SELECT
+        m.*, pc.plant_or_culture_type plantTypeName
+        FROM
+        tb_carbon_sink_model m
+        LEFT JOIN tb_plant_culture_type pc ON m.plant_type_id = pc.id
+        <where>
+            <if test="landTypeId != null and landTypeId != ''">
+                and m.land_type_id like #{landTypeId}
+            </if>
+            <if test="modelName != null and modelName != ''">
+                and m.model_name like concat('%', #{modelName} , '%')
+            </if>
+            <if test="plantTypeId != null and plantTypeId != ''">
+                and m.plant_type_id = #{plantTypeId}
+            </if>
+            <if test="years != null and years != ''">
+                and (m.years = '9999' or m.years like concat('%', #{years} , '%'))
+            </if>
+        </where>
+    </select>
+</mapper>

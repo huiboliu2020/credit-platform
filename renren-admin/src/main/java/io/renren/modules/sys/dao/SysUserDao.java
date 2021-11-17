@@ -9,7 +9,6 @@
 package io.renren.modules.sys.dao;
 
 import io.renren.common.dao.BaseDao;
-import io.renren.modules.basic.dto.SubjectManageDTO;
 import io.renren.modules.sys.entity.SysUserEntity;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -19,7 +18,7 @@ import java.util.Map;
 
 /**
  * 系统用户
- * 
+ *
  * @author Mark sunlightcs@gmail.com
  */
 @Mapper
@@ -43,5 +42,4 @@ public interface SysUserDao extends BaseDao<SysUserEntity> {
 	 */
 	List<Long> getUserIdListByDeptId(List<Long> deptIdList);
 
-	List<SubjectManageDTO> getSubjectManage(Map<String,Object> params);
 }

@@ -11,9 +11,6 @@
         <result property="hashchildarea" column="hashchildarea"/>
         <result property="creator" column="creator"/>
         <result property="createDate" column="create_date"/>
-        <result property="population" column="population"/>
-        <result property="acreage" column="acreage"/>
-        <result property="introduction" column="introduction"/>
     </resultMap>
 
     <select id="findRegions" resultType="io.renren.modules.regions.vo.BusRegionsVo" parameterType="java.util.Map">

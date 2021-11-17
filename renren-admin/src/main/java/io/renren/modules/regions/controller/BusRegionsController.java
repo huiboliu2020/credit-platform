@@ -57,6 +57,13 @@ public class BusRegionsController {
         return new Result<BusRegionsDTO>().ok(data);
     }
 
+    @GetMapping("regionid")
+    @ApiOperation("根据上级区划编号获取下级区划列表")
+    public Result<List<BusRegionsEntity>> getRegionsByRegionid(@RequestParam("regionid") String regionid, Integer firstInto) {
+        List<BusRegionsEntity> data = busRegionsService.getRegionsByRegionid(regionid, firstInto);
+        return new Result<List<BusRegionsEntity>>().ok(data);
+    }
+
     @GetMapping("getAll")
     @ApiOperation("获得所有的省市区村集体")
     public Result<List<BusRegionsVo>> getAll(@RequestParam("regionid") String regionId) {

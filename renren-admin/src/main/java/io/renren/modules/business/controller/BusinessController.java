@@ -1,10 +1,10 @@
-package io.renren.modules.basic.controller;
+package io.renren.modules.business.controller;
 
 import io.renren.common.constant.Constant;
 import io.renren.common.page.PageData;
 import io.renren.common.utils.Result;
-import io.renren.modules.basic.dto.SubjectManageDTO;
-import io.renren.modules.basic.service.SubjectManageService;
+import io.renren.modules.business.dto.FarmerDTO;
+import io.renren.modules.business.service.BusinessService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -19,26 +19,32 @@ import springfox.documentation.annotations.ApiIgnore;
 
 import java.util.Map;
 
-@RestController
-@RequestMapping("basic/subjectmanage")
-@Api(tags = "经营主体/农户管理")
-public class SubjectManageController {
-    @Autowired
-    SubjectManageService subjectManageService;
 
-    @GetMapping("page")
-    @ApiOperation("分页")
+/**
+ * 碳汇测算模型管理
+ *
+ * @author zp
+ * @since 1.0.0 2021-11-17
+ */
+@RestController
+@RequestMapping("business")
+@Api(tags = "各业务数据查询统一入口类")
+public class BusinessController {
+    @Autowired
+    private BusinessService businessService;
+
+    @GetMapping("farmerPage")
+    @ApiOperation("农户基础信息分页")
     @ApiImplicitParams({
             @ApiImplicitParam(name = Constant.PAGE, value = "当前页码，从1开始", paramType = "query", required = true, dataType = "int"),
             @ApiImplicitParam(name = Constant.LIMIT, value = "每页显示记录数", paramType = "query", required = true, dataType = "int"),
             @ApiImplicitParam(name = Constant.ORDER_FIELD, value = "排序字段", paramType = "query", dataType = "String"),
             @ApiImplicitParam(name = Constant.ORDER, value = "排序方式，可选值(asc、desc)", paramType = "query", dataType = "String")
     })
-    @RequiresPermissions("basic:subjectmanage:page")
-    public Result<PageData<SubjectManageDTO>> page(@ApiIgnore @RequestParam Map<String, Object> params) {
-        PageData<SubjectManageDTO> page = subjectManageService.page(params);
-
-        return new Result<PageData<SubjectManageDTO>>().ok(page);
+    @RequiresPermissions("carbonsink:carbonsinkmodel:page")
+    public Result<PageData<Map<String, Object>>> farmerPage(@ApiIgnore @RequestParam Map<String, Object> params) throws Exception {
+        PageData<Map<String, Object>> page = businessService.farmerPage(params);
+        return new Result<PageData<Map<String, Object>>>().ok(page);
     }
 
 }

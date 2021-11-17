@@ -57,32 +57,4 @@
         </foreach>
     </select>
 
-    <select id="getSubjectManage" resultType="io.renren.modules.basic.dto.SubjectManageDTO">
-        select s.region_id as regionId,
-        br.regname as regionName,
-        s.front_user_type as frontUserType,
-        s.real_name as realName,
-        s.card_no as cardNo,
-        s.mobile as mobile,
-        tcd.year as year,
-        tcd.carbon_sink as carbonSink,
-        tcd.carbon_discharge as carbonDischarge
-        from sys_user s
-        left join tb_carbon_detail tcd on s.id = tcd.user_id and s.region_id = tcd.region_id
-        left join bus_regions br on s.region_id = br.regionid
-        where s.user_type = '2'
-        <if test="regionId != null and regionId != ''">
-            and s.region_id like concat(#{regionId} , '%')
-        </if>
-        <if test="frontUserType != null and frontUserType != ''">
-            and s.front_user_type = #{frontUserType}
-        </if>
-        <if test="year != null and year != ''">
-            and tcd.year = #{year}
-        </if>
-        <if test="realName != null and realName != ''">
-            and s.real_name = #{realName}
-        </if>
-    </select>
-
 </mapper>

@@ -13,14 +13,12 @@ import org.elasticsearch.client.core.CountRequest;
 import org.elasticsearch.client.core.CountResponse;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
-import org.elasticsearch.rest.RestStatus;
 import org.elasticsearch.search.SearchHit;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -44,12 +42,6 @@ public class BusinessService {
      * @return
      */
     public PageData<Map<String, Object>> farmerPage(Map<String, Object> params) throws Exception {
-
-        int page = Convert.toInt(params.get("page"), 1);
-        int size = Convert.toInt(params.get("limit"), 10);
-
-        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-
         BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
 
         // 增加按地区检索条件
@@ -61,26 +53,22 @@ public class BusinessService {
         // 增加按农户姓名检索条件
         String fname = (String) params.get("fname");
         if (StrUtil.isNotEmpty(fname)) {
-            boolQueryBuilder.must(QueryBuilders.matchPhraseQuery("fname", fname));
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("fname.keyword", "*" + fname + "*"));
         }
 
         // 增加按身份证号检索条件
         String idnumber = (String) params.get("idnumber");
         if (StrUtil.isNotEmpty(idnumber)) {
-            boolQueryBuilder.must(QueryBuilders.matchQuery("idnumber", idnumber));
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("idnumber.keyword", "*" + idnumber + "*"));
         }
 
         // 增加按联系方式检索条件
         String phone = (String) params.get("phone");
         if (StrUtil.isNotEmpty(phone)) {
-            boolQueryBuilder.must(QueryBuilders.matchQuery("phone", phone));
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("phone.keyword", "*" + phone + "*"));
         }
 
-        searchSourceBuilder.query(boolQueryBuilder).from((page - 1) * size).size(size);
-        SearchRequest searchRequest = new SearchRequest();
-        searchRequest.indices("rsr_dm_farmer_base_info_df_offline").source(searchSourceBuilder);
-
-        return getMapPageData(searchRequest);
+        return getMapPageData("rsr_dm_farmer_base_info_df_offline", boolQueryBuilder, params);
     }
 
     /**
@@ -91,12 +79,6 @@ public class BusinessService {
      * @return
      */
     public PageData<Map<String, Object>> assetPage(Map<String, Object> params) throws Exception {
-
-        int page = Convert.toInt(params.get("page"), 1);
-        int size = Convert.toInt(params.get("limit"), 10);
-
-        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-
         BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
 
         // 增加按地区检索条件
@@ -108,14 +90,10 @@ public class BusinessService {
         // 增加按农户姓名检索条件
         String assetCode = (String) params.get("assetCode");
         if (StrUtil.isNotEmpty(assetCode)) {
-            boolQueryBuilder.must(QueryBuilders.matchQuery("asset_code", assetCode));
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("asset_village_seq_code.keyword", "*" + assetCode + "*"));
         }
 
-        searchSourceBuilder.query(boolQueryBuilder).from((page - 1) * size).size(size);
-        SearchRequest searchRequest = new SearchRequest();
-        searchRequest.indices("rsr_dm_asset_base_info_df_offline").source(searchSourceBuilder);
-
-        return getMapPageData(searchRequest);
+        return getMapPageData("rsr_dm_asset_base_info_df_offline", boolQueryBuilder, params);
     }
 
     /**
@@ -126,12 +104,6 @@ public class BusinessService {
      * @return
      */
     public PageData<Map<String, Object>> resourcePage(Map<String, Object> params) throws Exception {
-
-        int page = Convert.toInt(params.get("page"), 1);
-        int size = Convert.toInt(params.get("limit"), 10);
-
-        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-
         BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
 
         // 增加按地区检索条件
@@ -141,9 +113,9 @@ public class BusinessService {
         }
 
         // 增加按添加年份检索条件
-        String createDate = (String) params.get("createDate");
-        if (StrUtil.isNotEmpty(createDate)) {
-            boolQueryBuilder.must(QueryBuilders.prefixQuery("create_date", createDate));
+        String createMonths = (String) params.get("createMonths");
+        if (StrUtil.isNotEmpty(createMonths)) {
+            boolQueryBuilder.must(QueryBuilders.prefixQuery("create_months", createMonths));
         }
 
         // 增加按农户姓名检索条件
@@ -158,15 +130,28 @@ public class BusinessService {
             boolQueryBuilder.must(QueryBuilders.matchPhraseQuery("resource_name", resourceName));
         }
 
-        searchSourceBuilder.query(boolQueryBuilder).from((page - 1) * size).size(size);
-        SearchRequest searchRequest = new SearchRequest();
-        searchRequest.indices("rsr_dm_resource_base_info_df_offline").source(searchSourceBuilder);
+        return getMapPageData("rsr_dm_resource_base_info_df_offline", boolQueryBuilder, params);
+    }
 
-        return getMapPageData(searchRequest);
+    private PageData<Map<String, Object>> getMapPageData(String index, BoolQueryBuilder boolQueryBuilder, Map<String, Object> params) throws IOException {
+        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
+        searchSourceBuilder.query(boolQueryBuilder);
+        if (params.containsKey("page")) {
+            int page = Convert.toInt(params.get("page"), 1);
+            int size = Convert.toInt(params.get("limit"), 10);
+            searchSourceBuilder.from((page - 1) * size).size(size);
+        }
+
+        SearchRequest searchRequest = new SearchRequest();
+        searchRequest.indices(index).source(searchSourceBuilder).preference("1"); // 设置preference值，解决每次查询不同分片，相同条件返回不同数据问题
+
+        return this.getMapPageData(searchRequest);
     }
 
     private PageData<Map<String, Object>> getMapPageData(SearchRequest searchRequest) throws IOException {
+        log.info(searchRequest.indices()[0] + "查询数据开始。。。");
         SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
+        log.info(searchRequest.indices()[0] + "查询数据结束！！！");
         List<Map<String, Object>> mapList = Stream.of(searchResponse.getHits().getHits()).map(SearchHit::getSourceAsMap).collect(Collectors.toList());
 
         // 查询总记录数
@@ -174,8 +159,10 @@ public class BusinessService {
         if (CollUtil.isNotEmpty(mapList)) {
             CountRequest countRequest = new CountRequest();
             countRequest.indices(searchRequest.indices()).query(searchRequest.source().query());
+            log.info(searchRequest.indices()[0] + "查询总条数开始。。。");
             CountResponse countResponse = client.count(countRequest, RequestOptions.DEFAULT);
             totalCount = countResponse.getCount();
+            log.info(searchRequest.indices()[0] + "查询总条数：" + totalCount);
             // 数据脱敏
             this.dataMasking(mapList);
         }
@@ -197,7 +184,7 @@ public class BusinessService {
             // 身份证号脱敏
             String idnumber = (String) v.get("idnumber");
             if (idnumber != null) {
-                if(idnumber.length() >= 18) {
+                if (idnumber.length() >= 18) {
                     v.put("idnumber", StrUtil.replace(idnumber, 6, 14, '*'));
                 } else {
                     v.put("idnumber", StrUtil.replace(idnumber, 6, 12, '*'));
@@ -214,8 +201,6 @@ public class BusinessService {
      * @return
      */
     public List<Map<String, Object>> fundList(Map<String, Object> params) throws Exception {
-
-        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
 
         BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
 
@@ -253,9 +238,10 @@ public class BusinessService {
             boolQueryBuilder.must(QueryBuilders.termQuery("stat_months", statMonths));
         }
 
+        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.query(boolQueryBuilder);
         SearchRequest searchRequest = new SearchRequest();
-        searchRequest.indices("rsr_dm_finance_stat_report_df_offline").source(searchSourceBuilder);
+        searchRequest.indices("rsr_app_finance_stat_report_df_offline").source(searchSourceBuilder);
 
         SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
         List<Map<String, Object>> mapList = Stream.of(searchResponse.getHits().getHits()).map(SearchHit::getSourceAsMap).collect(Collectors.toList());

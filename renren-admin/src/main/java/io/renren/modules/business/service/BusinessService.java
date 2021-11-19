@@ -176,8 +176,34 @@ public class BusinessService {
             countRequest.indices(searchRequest.indices()).query(searchRequest.source().query());
             CountResponse countResponse = client.count(countRequest, RequestOptions.DEFAULT);
             totalCount = countResponse.getCount();
+            // 数据脱敏
+            this.dataMasking(mapList);
         }
         return new PageData<>(mapList, totalCount);
+    }
+
+    /**
+     * 对返回数据中手机号，身份证号等敏感信息脱敏
+     *
+     * @param mapList
+     */
+    private void dataMasking(List<Map<String, Object>> mapList) {
+        mapList.forEach(v -> {
+            // 手机号脱敏
+            String phone = (String) v.get("phone");
+            if (phone != null) {
+                v.put("phone", StrUtil.replace(phone, 3, 7, '*'));
+            }
+            // 身份证号脱敏
+            String idnumber = (String) v.get("idnumber");
+            if (idnumber != null) {
+                if(idnumber.length() >= 18) {
+                    v.put("idnumber", StrUtil.replace(idnumber, 6, 14, '*'));
+                } else {
+                    v.put("idnumber", StrUtil.replace(idnumber, 6, 12, '*'));
+                }
+            }
+        });
     }
 
     /**
@@ -237,7 +263,9 @@ public class BusinessService {
     }
 
     public static void main(String[] args) {
-        Map<String, Object> map = new HashMap<>();
-        map.put("sex_desc", "男");
+        String s = "13588888888";
+        System.out.println(StrUtil.fill(s, '*', 20, false));
+        System.out.println(StrUtil.replace(s, 3, 7, '*'));
+        System.out.println(StrUtil.replace("-", 3, 7, '*'));
     }
 }

@@ -99,27 +99,14 @@ public class SysUserDTO implements Serializable {
 
 	@ApiModelProperty("行政区名称")
 	private String regionName;
-
+	//用户中心token 传到前台是为 userToken
 	@ApiModelProperty(value = "token")
 	private String token;
 
 	@ApiModelProperty(value = "过期时间")
 	private int expire;
 
-	@ApiModelProperty(value = "用户身份(1-后端用户;2-前端用户)")
-	private String userType;
-
-	@ApiModelProperty(value = "前端用户类型 1农户2农民专业合作社3家庭农场4农业企业")
-	private String frontUserType;
-
-	@ApiModelProperty(value = "证件类型1身份证")
-	private String cardType;
-
-	@ApiModelProperty(value = "证件号码 或 统一社会信用代码")
-	private String cardNo;
-
-	@ApiModelProperty(value = "联系人")
-	private String contacts;
-
+	@ApiModelProperty(value = "加密规则")
+	private String salt;
 
 }

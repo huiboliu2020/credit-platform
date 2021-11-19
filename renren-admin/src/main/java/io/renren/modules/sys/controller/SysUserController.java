@@ -123,7 +123,6 @@ public class SysUserController {
 	public Result save(@RequestBody SysUserDTO dto){
 		//效验数据
 		ValidatorUtils.validateEntity(dto, AddGroup.class, DefaultGroup.class);
-		dto.setUserType("1");//后端用户
 		sysUserService.save(dto);
 
 		return new Result();
@@ -144,7 +143,6 @@ public class SysUserController {
 		if (user != null) {
 			return new Result().error("手机号已被注册!");
 		}
-		dto.setUserType("2");//前端用户
 		sysUserService.save(dto);
 
 		return new Result();
@@ -164,7 +162,6 @@ public class SysUserController {
 		if (user != null && !user.getId().equals(dto.getId())) {
 			return new Result().error("手机号已被注册!");
 		}
-		dto.setUserType("2");//前端用户
 		sysUserService.update(dto);
 
 		return new Result();

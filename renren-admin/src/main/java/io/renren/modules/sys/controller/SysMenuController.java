@@ -14,6 +14,7 @@ import io.renren.common.utils.Result;
 import io.renren.common.validator.AssertUtils;
 import io.renren.common.validator.ValidatorUtils;
 import io.renren.common.validator.group.DefaultGroup;
+import io.renren.modules.security.enums.PlatformFlagEnum;
 import io.renren.modules.security.user.SecurityUser;
 import io.renren.modules.security.user.UserDetail;
 import io.renren.modules.sys.dto.SysMenuDTO;
@@ -32,7 +33,7 @@ import java.util.Set;
 
 /**
  * 菜单管理
- * 
+ *
  * @author Mark sunlightcs@gmail.com
  */
 @RestController

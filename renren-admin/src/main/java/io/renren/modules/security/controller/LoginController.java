@@ -8,6 +8,7 @@
 
 package io.renren.modules.security.controller;
 
+import com.alibaba.fastjson.JSONObject;
 import io.renren.common.exception.ErrorCode;
 import io.renren.common.exception.RenException;
 import io.renren.common.utils.IpUtils;
@@ -19,6 +20,7 @@ import io.renren.modules.log.enums.LoginOperationEnum;
 import io.renren.modules.log.enums.LoginStatusEnum;
 import io.renren.modules.log.service.SysLogLoginService;
 import io.renren.modules.security.dto.LoginDTO;
+import io.renren.modules.security.enums.PlatformFlagEnum;
 import io.renren.modules.security.password.PasswordUtils;
 import io.renren.modules.security.service.CaptchaService;
 import io.renren.modules.security.service.SysUserTokenService;
@@ -27,11 +29,16 @@ import io.renren.modules.security.user.UserDetail;
 import io.renren.modules.sys.dto.SysUserDTO;
 import io.renren.modules.sys.enums.UserStatusEnum;
 import io.renren.modules.sys.service.SysUserService;
+import io.renren.modules.util.PasswordUtil;
+import io.renren.modules.util.RestTemplateUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.shiro.SecurityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -42,6 +49,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -61,6 +69,13 @@ public class LoginController {
 	private CaptchaService captchaService;
 	@Autowired
 	private SysLogLoginService sysLogLoginService;
+	@Value("${userAddress}")
+//	@NacosValue(value = "${userAddress}",autoRefreshed = true)
+	private String userAddress;
+
+	@Value(value = "${userFlag}")
+//	@NacosValue(value = "${userFlag}",autoRefreshed = true)
+	private boolean userFlag;
 
 	@GetMapping("captcha")
 	@ApiOperation(value = "验证码", produces="application/octet-stream")
@@ -86,7 +101,25 @@ public class LoginController {
 		}
 
 		//用户信息
-		SysUserDTO user = sysUserService.getByUsername(login.getUsername());
+//		SysUserDTO user = sysUserService.getByUsername(login.getUsername());
+		SysUserDTO user;
+		if(userFlag){
+			Map<String, Object> params = new HashMap<>();
+			params.put("username",login.getUsername());
+			params.put("platformFlag", PlatformFlagEnum.NXDSJ.getValue());
+			String address = userAddress+"/usercenter/api/userCenter/dz-login";
+			Map<String, Object> resultMap = RestTemplateUtil.getInfoResult(params,address);
+			if (null == resultMap){
+				throw new RenException("账号或密码错误");
+			}
+
+			JSONObject result = (JSONObject)resultMap.get("backData");
+			user = result.toJavaObject(SysUserDTO.class);
+
+		}else {
+			user = sysUserService.getByUsername(login.getUsername());
+		}
+
 
 		SysLogLoginEntity log = new SysLogLoginEntity();
 		log.setOperation(LoginOperationEnum.LOGIN.value());
@@ -105,13 +138,28 @@ public class LoginController {
 		}
 
 		//密码错误
-		if(!PasswordUtils.matches(login.getPassword(), user.getPassword())){
-			log.setStatus(LoginStatusEnum.FAIL.value());
-			log.setCreator(user.getId());
-			log.setCreatorName(user.getUsername());
-			sysLogLoginService.save(log);
+		if(StringUtils.isNotBlank(user.getSalt())){
+			//用户中心添加用户
+			String userpassword = PasswordUtil.encrypt(login.getUsername(), login.getPassword(), user.getSalt());
+			if(!user.getPassword().equals(userpassword)){
+				log.setStatus(LoginStatusEnum.FAIL.value());
+				log.setCreator(user.getId());
+				log.setCreatorName(user.getUsername());
+				sysLogLoginService.save(log);
 
-			throw new RenException(ErrorCode.ACCOUNT_PASSWORD_ERROR);
+				throw new RenException(ErrorCode.ACCOUNT_PASSWORD_ERROR);
+			}
+
+		}else{
+			//密码错误
+			if(!PasswordUtils.matches(login.getPassword(), user.getPassword())){
+				log.setStatus(LoginStatusEnum.FAIL.value());
+				log.setCreator(user.getId());
+				log.setCreatorName(user.getUsername());
+				sysLogLoginService.save(log);
+
+				throw new RenException(ErrorCode.ACCOUNT_PASSWORD_ERROR);
+			}
 		}
 
 		//账号停用
@@ -123,19 +171,24 @@ public class LoginController {
 
 			throw new RenException(ErrorCode.ACCOUNT_DISABLE);
 		}
-
+		Result result = sysUserTokenService.createToken(user.getId());
+		Map<String, Object> map  = (Map<String, Object>) result.getData();
+		if(userFlag){
+			map.put("userToken",user.getToken());
+			map.put("userId",user.getId());
+		} else if(result.getCode() == 0){
+			map.put("userToken",((Map<String, Object>) result.getData()).get("token"));
+			map.put("userId",user.getId());
+			map.put("loginName",user.getUsername());
+			map.put("realName",user.getRealName());
+		}
+		result.ok(map);
 		//登录成功
 		log.setStatus(LoginStatusEnum.SUCCESS.value());
 		log.setCreator(user.getId());
 		log.setCreatorName(user.getUsername());
 		sysLogLoginService.save(log);
-
-		Result token = sysUserTokenService.createToken(user.getId());
-		Map<String, Object> map = (Map<String, Object>) token.getData();
-		user.setToken((String) map.get("token"));
-		user.setExpire((Integer) map.get("expire"));
-
-		return new Result().ok(user);
+		return  result;
 	}
 
 	@PostMapping("loginNoCaptcha")
@@ -215,7 +268,7 @@ public class LoginController {
 		log.setCreatorName(user.getUsername());
 		log.setCreateDate(new Date());
 		sysLogLoginService.save(log);
-
+		SecurityUtils.getSubject().logout();
 		return new Result();
 	}
 

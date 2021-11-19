@@ -40,4 +40,5 @@ public interface ShiroService {
      * @return        返回部门ID列表
      */
     List<Long> getDataScopeList(Long userId);
+    SysUserEntity getUserNew(Long userId);
 }

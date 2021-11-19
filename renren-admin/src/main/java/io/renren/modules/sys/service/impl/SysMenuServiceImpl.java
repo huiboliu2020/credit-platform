@@ -8,6 +8,7 @@
 
 package io.renren.modules.sys.service.impl;
 
+import com.alibaba.fastjson.JSONArray;
 import io.renren.common.constant.Constant;
 import io.renren.common.exception.ErrorCode;
 import io.renren.common.exception.RenException;
@@ -15,6 +16,7 @@ import io.renren.common.service.impl.BaseServiceImpl;
 import io.renren.common.utils.ConvertUtils;
 import io.renren.common.utils.HttpContextUtils;
 import io.renren.common.utils.TreeUtils;
+import io.renren.modules.security.enums.PlatformFlagEnum;
 import io.renren.modules.security.user.UserDetail;
 import io.renren.modules.sys.dao.SysMenuDao;
 import io.renren.modules.sys.dto.SysMenuDTO;
@@ -23,11 +25,16 @@ import io.renren.modules.sys.enums.SuperAdminEnum;
 import io.renren.modules.sys.service.SysLanguageService;
 import io.renren.modules.sys.service.SysMenuService;
 import io.renren.modules.sys.service.SysRoleMenuService;
+import io.renren.modules.util.RestTemplateUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuDao, SysMenuEntity> implements SysMenuService {
@@ -35,6 +42,13 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuDao, SysMenuEntit
 	private SysRoleMenuService sysRoleMenuService;
 	@Autowired
 	private SysLanguageService sysLanguageService;
+		@Value("${userAddress}")
+//	@NacosValue(value = "${userAddress}",autoRefreshed = true)
+	private String userAddress;
+
+		@Value("${userFlag}")
+//	@NacosValue(value = "${userFlag}",autoRefreshed = true)
+	private boolean userFlag;
 
 	@Override
 	public SysMenuDTO get(Long id) {
@@ -96,12 +110,30 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuDao, SysMenuEntit
 	public List<SysMenuDTO> getUserMenuList(UserDetail user, Integer type) {
 		List<SysMenuEntity> menuList;
 
-		//系统管理员，拥有最高权限
-		if(user.getSuperAdmin() == SuperAdminEnum.YES.value()){
-			menuList = baseDao.getMenuList(type, HttpContextUtils.getLanguage());
+		if(userFlag){
+			Map<String, Object> params = new HashMap<>();
+			params.put("userId",user.getId());
+			params.put("platformFlag", PlatformFlagEnum.NXDSJ.getValue());
+			params.put("type", type);
+
+			String address = userAddress+"/usercenter/api/userCenter/getUserMenuList";
+			Map<String, Object> resultMap = RestTemplateUtil.getInfoResult(params,address);
+			if (null == resultMap) {
+				menuList = new ArrayList<>();
+//				throw new RenException("用户菜单错误");
+			} else {
+				JSONArray result = (JSONArray)resultMap.get("backData");
+				menuList = result.toJavaList(SysMenuEntity.class);
+			}
 		}else {
-			menuList = baseDao.getUserMenuList(user.getId(), type, HttpContextUtils.getLanguage());
+			//系统管理员，拥有最高权限
+			if(user.getSuperAdmin() == SuperAdminEnum.YES.value()){
+				menuList = baseDao.getMenuList(type, HttpContextUtils.getLanguage());
+			}else {
+				menuList = baseDao.getUserMenuList(user.getId(), type, HttpContextUtils.getLanguage());
+			}
 		}
+
 
 		List<SysMenuDTO> dtoList = ConvertUtils.sourceToTarget(menuList, SysMenuDTO.class);
 
@@ -114,6 +146,7 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuDao, SysMenuEntit
 
 		return ConvertUtils.sourceToTarget(menuList, SysMenuDTO.class);
 	}
+
 
 	private void saveLanguage(Long tableId, String fieldName, String fieldValue){
 		sysLanguageService.saveOrUpdate("sys_menu", tableId, fieldName, fieldValue, HttpContextUtils.getLanguage());

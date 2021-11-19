@@ -71,7 +71,7 @@ public class Oauth2Realm extends AuthorizingRealm {
         }
 
         //查询用户信息
-        SysUserEntity userEntity = shiroService.getUser(tokenEntity.getUserId());
+        SysUserEntity userEntity = shiroService.getUserNew(tokenEntity.getUserId());
 
         //转换成UserDetail对象
         UserDetail userDetail = ConvertUtils.sourceToTarget(userEntity, UserDetail.class);

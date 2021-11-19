@@ -21,6 +21,7 @@ import org.apache.shiro.authz.SimpleAuthorizationInfo;
 import org.apache.shiro.realm.AuthorizingRealm;
 import org.apache.shiro.subject.PrincipalCollection;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -35,7 +36,9 @@ import java.util.Set;
 public class Oauth2Realm extends AuthorizingRealm {
     @Autowired
     private ShiroService shiroService;
-
+    @Value("${userFlag}")
+//    @NacosValue(value = "${userFlag}",autoRefreshed = true)
+    private boolean userFlag;
     @Override
     public boolean supports(AuthenticationToken token) {
         return token instanceof Oauth2Token;
@@ -69,9 +72,13 @@ public class Oauth2Realm extends AuthorizingRealm {
         if(tokenEntity == null || tokenEntity.getExpireDate().getTime() < System.currentTimeMillis()){
             throw new IncorrectCredentialsException(MessageUtils.getMessage(ErrorCode.TOKEN_INVALID));
         }
-
+        SysUserEntity userEntity = null;
         //查询用户信息
-        SysUserEntity userEntity = shiroService.getUserNew(tokenEntity.getUserId());
+        if(userFlag){
+            userEntity = shiroService.getUserNew(tokenEntity.getUserId());
+        }else{
+            userEntity = shiroService.getUser(tokenEntity.getUserId());
+        }
 
         //转换成UserDetail对象
         UserDetail userDetail = ConvertUtils.sourceToTarget(userEntity, UserDetail.class);

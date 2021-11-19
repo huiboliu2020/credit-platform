@@ -81,7 +81,7 @@ public class BusinessController {
             @ApiImplicitParam(name = Constant.ORDER_FIELD, value = "排序字段", paramType = "query", dataType = "String"),
             @ApiImplicitParam(name = Constant.ORDER, value = "排序方式，可选值(asc、desc)", paramType = "query", dataType = "String")
     })
-    @RequiresPermissions("business:resource:page")
+    @RequiresPermissions("business:fund:page")
     public Result<List<Map<String, Object>>> fundList(@ApiIgnore @RequestParam Map<String, Object> params) throws Exception {
         List<Map<String, Object>> list = businessService.fundList(params);
         return new Result<List<Map<String, Object>>>().ok(list);

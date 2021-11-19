@@ -115,7 +115,7 @@ public class LoginController {
 
 			JSONObject result = (JSONObject)resultMap.get("backData");
 			user = result.toJavaObject(SysUserDTO.class);
-
+			user.setRegionId(result.getString("dataAuthority"));
 		}else {
 			user = sysUserService.getByUsername(login.getUsername());
 		}
@@ -176,10 +176,14 @@ public class LoginController {
 		if(userFlag){
 			map.put("userToken",user.getToken());
 			map.put("userId",user.getId());
+			map.put("regionId",user.getRegionId());
+			map.put("username",user.getUsername());
+			map.put("realName",user.getRealName());
 		} else if(result.getCode() == 0){
 			map.put("userToken",((Map<String, Object>) result.getData()).get("token"));
 			map.put("userId",user.getId());
-			map.put("loginName",user.getUsername());
+			map.put("regionId",user.getRegionId());
+			map.put("username",user.getUsername());
 			map.put("realName",user.getRealName());
 		}
 		result.ok(map);

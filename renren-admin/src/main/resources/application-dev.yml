@@ -48,6 +48,6 @@ spring:
 #es配置文件
 es:
   config:
-    nodes: 103.89.185.148:9200,103.89.185.147:9200,103.89.185.149:9200
-    username:
-    password:
+    nodes: 103.89.185.76:9200
+    username: rsr_read
+    password: T2ODki4zQ58

@@ -2,21 +2,25 @@ package io.renren;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.ArrayUtil;
+import cn.hutool.core.util.StrUtil;
 import org.apache.http.HttpHost;
+import org.apache.http.auth.AuthScope;
+import org.apache.http.auth.UsernamePasswordCredentials;
+import org.apache.http.client.CredentialsProvider;
+import org.apache.http.impl.client.BasicCredentialsProvider;
 import org.elasticsearch.action.search.SearchRequest;
 import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.client.RequestOptions;
 import org.elasticsearch.client.RestClient;
+import org.elasticsearch.client.RestClientBuilder;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.search.SearchHit;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.junit.Test;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -24,15 +28,22 @@ public class EsTest {
 
     @Test
     public void queryTest() throws Exception {
-        RestHighLevelClient client = new RestHighLevelClient(RestClient.builder(new HttpHost(
-                "103.89.185.148", 9200, "http"
-        )));
+        RestClientBuilder clientBuilder = RestClient.builder(new HttpHost(
+                "103.89.185.76", 9200, "http"
+        ));
+        final CredentialsProvider credentialsProvider = new BasicCredentialsProvider();
+        credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials("rsr_read", "T2ODki4zQ58"));
+        clientBuilder.setHttpClientConfigCallback(httpClientBuilder -> {
+            httpClientBuilder.disableAuthCaching();
+            return httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider);
+        });
+        RestHighLevelClient client = new RestHighLevelClient(clientBuilder);
 
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-        searchSourceBuilder.query(QueryBuilders.prefixQuery("id", "130")).size(10000);
+        //searchSourceBuilder.query(QueryBuilders.prefixQuery("id", "130")).size(10000);
 
         SearchRequest searchRequest = new SearchRequest();
-        searchRequest.indices("homestead_homepage").source(searchSourceBuilder);
+        searchRequest.indices("rsr_dm_farmer_base_info_df_offline").source(searchSourceBuilder);
 
         SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
 

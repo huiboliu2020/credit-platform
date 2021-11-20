@@ -101,7 +101,6 @@ public class LoginController {
 		}
 
 		//用户信息
-//		SysUserDTO user = sysUserService.getByUsername(login.getUsername());
 		SysUserDTO user;
 		if(userFlag){
 			Map<String, Object> params = new HashMap<>();
@@ -109,6 +108,7 @@ public class LoginController {
 			params.put("platformFlag", PlatformFlagEnum.NXDSJ.getValue());
 			String address = userAddress+"/usercenter/api/userCenter/dz-login";
 			Map<String, Object> resultMap = RestTemplateUtil.getInfoResult(params,address);
+			log.info("请求dz-login登录方法返回信息：{}",resultMap);
 			if (null == resultMap){
 				throw new RenException("账号或密码错误");
 			}

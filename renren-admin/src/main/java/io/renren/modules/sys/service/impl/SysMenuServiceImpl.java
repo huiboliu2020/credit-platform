@@ -26,6 +26,7 @@ import io.renren.modules.sys.service.SysLanguageService;
 import io.renren.modules.sys.service.SysMenuService;
 import io.renren.modules.sys.service.SysRoleMenuService;
 import io.renren.modules.util.RestTemplateUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -36,6 +37,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Service
 public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuDao, SysMenuEntity> implements SysMenuService {
 	@Autowired
@@ -118,6 +120,7 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuDao, SysMenuEntit
 
 			String address = userAddress+"/usercenter/api/userCenter/getUserMenuList";
 			Map<String, Object> resultMap = RestTemplateUtil.getInfoResult(params,address);
+			log.info("获取用户菜单：{}",resultMap);
 			if (null == resultMap) {
 				menuList = new ArrayList<>();
 //				throw new RenException("用户菜单错误");

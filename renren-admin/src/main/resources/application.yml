@@ -4,7 +4,7 @@ server:
     uri-encoding: UTF-8
     max-threads: 1000
     min-spare-threads: 30
-  port: 8899
+  port: 7004
   servlet:
     context-path: /
     session:
@@ -14,7 +14,7 @@ server:
 spring:
   # 环境 dev|test|yanshi|prod
   profiles:
-    active: test
+    active: dev
   messages:
     encoding: UTF-8
     basename: i18n/messages
@@ -45,9 +45,3 @@ mybatis-plus:
     call-setters-on-nulls: true
     jdbc-type-for-null: 'null'
 
-#es配置文件
-es:
-  config:
-    nodes: 103.89.185.148:9200,103.89.185.147:9200,103.89.185.149:9200
-    username:
-    password:

@@ -10,27 +10,27 @@ package io.renren.modules.security.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
 import io.renren.common.exception.RenException;
-import io.renren.common.redis.RedisUtils;
 import io.renren.common.utils.ConvertUtils;
+import io.renren.modules.security.dao.SysUserTokenDao;
+import io.renren.modules.security.entity.SysUserTokenEntity;
 import io.renren.modules.security.enums.PlatformFlagEnum;
+import io.renren.modules.security.service.ShiroService;
 import io.renren.modules.security.user.UserDetail;
-import io.renren.modules.util.RestTemplateUtil;
 import io.renren.modules.sys.dao.SysMenuDao;
 import io.renren.modules.sys.dao.SysRoleDataScopeDao;
 import io.renren.modules.sys.dao.SysUserDao;
-import io.renren.modules.security.dao.SysUserTokenDao;
 import io.renren.modules.sys.dto.SysUserDTO;
 import io.renren.modules.sys.entity.SysUserEntity;
-import io.renren.modules.security.entity.SysUserTokenEntity;
-import io.renren.modules.security.service.ShiroService;
 import io.renren.modules.sys.enums.SuperAdminEnum;
+import io.renren.modules.util.RestTemplateUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
-
+@Slf4j
 @Service
 public class ShiroServiceImpl implements ShiroService {
     @Autowired
@@ -50,10 +50,6 @@ public class ShiroServiceImpl implements ShiroService {
 //    @NacosValue(value = "${userFlag}",autoRefreshed = true)
     private boolean userFlag;
 
-
-    @Autowired
-    private RedisUtils redisUtils;
-
     @Override
     public Set<String> getUserPermissions(UserDetail user) {
         //系统管理员，拥有最高权限
@@ -68,6 +64,7 @@ public class ShiroServiceImpl implements ShiroService {
             String address = userAddress+"/usercenter/api/userCenter/getPermission";
 
             Map<String, Object> resultMap = RestTemplateUtil.getInfoResult(params,address);
+            log.info("获取getPermission用户权限:{}",resultMap);
             if (null == resultMap) {
                 permissionsList = new ArrayList<>();
             } else {
@@ -81,8 +78,6 @@ public class ShiroServiceImpl implements ShiroService {
             }
 
         }
-
-
 
         //用户权限列表
         Set<String> permsSet = new HashSet<>();
@@ -121,6 +116,7 @@ public class ShiroServiceImpl implements ShiroService {
         String address = userAddress+"/usercenter/api/userCenter/getUser-dz";
 
         Map<String, Object> resultMap = RestTemplateUtil.getInfoResult(params,address);
+        log.info("获取用户权限认证getUser-dz:{}",resultMap);
         if (null == resultMap){
             throw new RenException("用户校验错误");
         }

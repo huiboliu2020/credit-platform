@@ -144,7 +144,7 @@ public class BusinessService {
 
         SearchRequest searchRequest = new SearchRequest();
         searchRequest.indices(index).source(searchSourceBuilder).preference("1"); // 设置preference值，解决每次查询不同分片，相同条件返回不同数据问题
-
+        log.info(index + "-->" + searchSourceBuilder);
         return this.getMapPageData(searchRequest);
     }
 

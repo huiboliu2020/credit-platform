@@ -51,3 +51,7 @@ es:
     nodes: 103.89.185.76:9200
     username: rsr_read
     password: T2ODki4zQ58
+##用户中心接口地址开发环境
+userAddress: http://192.168.113.152:9999
+#userFlag 为true走用户中心 false走本地数据库
+userFlag: true

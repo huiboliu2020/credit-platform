@@ -44,11 +44,14 @@ spring:
         max-wait: -1ms      # 连接池最大阻塞等待时间（使用负值表示没有限制）
         max-idle: 10      # 连接池中的最大空闲连接
         min-idle: 5       # 连接池中的最小空闲连接
-shpfiles: /home/mydev/app/application/landownership/shp_PPP/
 
 #es配置文件
 es:
   config:
-    nodes: 103.89.185.148:9200,103.89.185.147:9200,103.89.185.149:9200
-    username:
-    password:
+    nodes: 172.16.0.48:9200
+    username: rsr_read
+    password: T2ODki4zQ58
+##用户中心接口地址测试环境
+userAddress: http://www.xinnongyun.com:9999
+#userFlag 为true走用户中心 false走本地数据库
+userFlag: true

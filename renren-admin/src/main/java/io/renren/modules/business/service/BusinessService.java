@@ -133,66 +133,6 @@ public class BusinessService {
         return getMapPageData("rsr_dm_resource_base_info_df_offline", boolQueryBuilder, params);
     }
 
-    private PageData<Map<String, Object>> getMapPageData(String index, BoolQueryBuilder boolQueryBuilder, Map<String, Object> params) throws IOException {
-        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
-        searchSourceBuilder.query(boolQueryBuilder);
-        if (params.containsKey("page")) {
-            int page = Convert.toInt(params.get("page"), 1);
-            int size = Convert.toInt(params.get("limit"), 10);
-            searchSourceBuilder.from((page - 1) * size).size(size);
-        }
-
-        SearchRequest searchRequest = new SearchRequest();
-        searchRequest.indices(index).source(searchSourceBuilder).preference("1"); // 设置preference值，解决每次查询不同分片，相同条件返回不同数据问题
-        log.info(index + "-->" + searchSourceBuilder);
-        return this.getMapPageData(searchRequest);
-    }
-
-    private PageData<Map<String, Object>> getMapPageData(SearchRequest searchRequest) throws IOException {
-        log.info(searchRequest.indices()[0] + "查询数据开始。。。");
-        SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
-        log.info(searchRequest.indices()[0] + "查询数据结束！！！");
-        List<Map<String, Object>> mapList = Stream.of(searchResponse.getHits().getHits()).map(SearchHit::getSourceAsMap).collect(Collectors.toList());
-
-        // 查询总记录数
-        long totalCount = 0;
-        if (CollUtil.isNotEmpty(mapList)) {
-            CountRequest countRequest = new CountRequest();
-            countRequest.indices(searchRequest.indices()).query(searchRequest.source().query());
-            log.info(searchRequest.indices()[0] + "查询总条数开始。。。");
-            CountResponse countResponse = client.count(countRequest, RequestOptions.DEFAULT);
-            totalCount = countResponse.getCount();
-            log.info(searchRequest.indices()[0] + "查询总条数：" + totalCount);
-            // 数据脱敏
-            this.dataMasking(mapList);
-        }
-        return new PageData<>(mapList, totalCount);
-    }
-
-    /**
-     * 对返回数据中手机号，身份证号等敏感信息脱敏
-     *
-     * @param mapList
-     */
-    private void dataMasking(List<Map<String, Object>> mapList) {
-        mapList.forEach(v -> {
-            // 手机号脱敏
-            String phone = (String) v.get("phone");
-            if (phone != null) {
-                v.put("phone", StrUtil.replace(phone, 3, 7, '*'));
-            }
-            // 身份证号脱敏
-            String idnumber = (String) v.get("idnumber");
-            if (idnumber != null) {
-                if (idnumber.length() >= 18) {
-                    v.put("idnumber", StrUtil.replace(idnumber, 6, 14, '*'));
-                } else {
-                    v.put("idnumber", StrUtil.replace(idnumber, 6, 12, '*'));
-                }
-            }
-        });
-    }
-
     /**
      * 从es中查询资金基础信息
      * rsr_dm_finance_stat_report_df_offline
@@ -238,14 +178,88 @@ public class BusinessService {
             boolQueryBuilder.must(QueryBuilders.termQuery("stat_months", statMonths));
         }
 
+        return getMapList("rsr_app_finance_stat_report_df_offline", boolQueryBuilder, params);
+    }
+
+    /**
+     * 查询结果并返回分页对象
+     *
+     * @param index
+     * @param boolQueryBuilder
+     * @param params
+     * @return
+     * @throws IOException
+     */
+    private PageData<Map<String, Object>> getMapPageData(String index, BoolQueryBuilder boolQueryBuilder, Map<String, Object> params) throws IOException {
+        List<Map<String, Object>> mapList = this.getMapList(index, boolQueryBuilder, params);
+
+        // 查询总记录数
+        long totalCount = 0;
+        if (CollUtil.isNotEmpty(mapList)) {
+            CountRequest countRequest = new CountRequest();
+            countRequest.indices(index).query(boolQueryBuilder);
+            log.info(index + "查询总条数开始。。。");
+            CountResponse countResponse = client.count(countRequest, RequestOptions.DEFAULT);
+            totalCount = countResponse.getCount();
+            log.info(index + "查询总条数：" + totalCount);
+        }
+        return new PageData<>(mapList, totalCount);
+    }
+
+    /**
+     * 查询结果并返回List<Map<String, Object>>格式
+     *
+     * @param index
+     * @param boolQueryBuilder
+     * @return
+     * @throws IOException
+     */
+    private List<Map<String, Object>> getMapList(String index, BoolQueryBuilder boolQueryBuilder, Map<String, Object> params) throws IOException {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.query(boolQueryBuilder);
-        SearchRequest searchRequest = new SearchRequest();
-        searchRequest.indices("rsr_app_finance_stat_report_df_offline").source(searchSourceBuilder);
+        if (params.containsKey("page")) {
+            int page = Convert.toInt(params.get("page"), 1);
+            int size = Convert.toInt(params.get("limit"), 10);
+            searchSourceBuilder.from((page - 1) * size).size(size);
+        }
 
+        SearchRequest searchRequest = new SearchRequest();
+        searchRequest.indices(index).source(searchSourceBuilder).preference("1"); // 设置preference值，解决每次查询不同分片，相同条件返回不同数据问题
+        log.info(index + "-->" + searchSourceBuilder);
+
+        log.info(index + "查询数据开始。。。");
         SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
+        log.info(index + "查询数据结束！！！");
         List<Map<String, Object>> mapList = Stream.of(searchResponse.getHits().getHits()).map(SearchHit::getSourceAsMap).collect(Collectors.toList());
+        if (CollUtil.isNotEmpty(mapList)) {
+            // 数据脱敏
+            this.dataMasking(mapList);
+        }
         return mapList;
+    }
+
+    /**
+     * 对返回数据中手机号，身份证号等敏感信息脱敏
+     *
+     * @param mapList
+     */
+    private void dataMasking(List<Map<String, Object>> mapList) {
+        mapList.forEach(v -> {
+            // 手机号脱敏
+            String phone = (String) v.get("phone");
+            if (phone != null) {
+                v.put("phone", StrUtil.replace(phone, 3, 7, '*'));
+            }
+            // 身份证号脱敏
+            String idnumber = (String) v.get("idnumber");
+            if (idnumber != null) {
+                if (idnumber.length() >= 18) {
+                    v.put("idnumber", StrUtil.replace(idnumber, 6, 14, '*'));
+                } else {
+                    v.put("idnumber", StrUtil.replace(idnumber, 6, 12, '*'));
+                }
+            }
+        });
     }
 
     public static void main(String[] args) {

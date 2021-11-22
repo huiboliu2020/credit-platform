@@ -46,9 +46,7 @@ public class BusinessService {
 
         // 增加按地区检索条件
         String regionId = (String) params.get("regionId");
-        if (StrUtil.isNotEmpty(regionId)) {
-            boolQueryBuilder.must(QueryBuilders.prefixQuery("village_id", regionId));
-        }
+        this.addRegionQueryCondition(boolQueryBuilder, regionId);
 
         // 增加按农户姓名检索条件
         String fname = (String) params.get("fname");
@@ -83,9 +81,7 @@ public class BusinessService {
 
         // 增加按地区检索条件
         String regionId = (String) params.get("regionId");
-        if (StrUtil.isNotEmpty(regionId)) {
-            boolQueryBuilder.must(QueryBuilders.prefixQuery("village_id", regionId));
-        }
+        this.addRegionQueryCondition(boolQueryBuilder, regionId);
 
         // 增加按农户姓名检索条件
         String assetCode = (String) params.get("assetCode");
@@ -108,9 +104,7 @@ public class BusinessService {
 
         // 增加按地区检索条件
         String regionId = (String) params.get("regionId");
-        if (StrUtil.isNotEmpty(regionId)) {
-            boolQueryBuilder.must(QueryBuilders.prefixQuery("village_id", regionId));
-        }
+        this.addRegionQueryCondition(boolQueryBuilder, regionId);
 
         // 增加按添加年份检索条件
         String createMonths = (String) params.get("createMonths");
@@ -141,34 +135,28 @@ public class BusinessService {
      * @return
      */
     public List<Map<String, Object>> fundList(Map<String, Object> params) throws Exception {
-
         BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
 
         // 增加按地区检索条件
         String regionId = (String) params.get("regionId");
+        this.addRegionQueryCondition(boolQueryBuilder, regionId);
         if (StrUtil.isNotEmpty(regionId)) {
             // 统计维度：1-省，3-市，7-区县，15-乡，31-村
             int dimId = 31;
-            String regionIdField = "village_id";
             switch (regionId.length()) {
                 case 2:
                     dimId = 1;
-                    regionIdField = "province_id";
                     break;
                 case 4:
                     dimId = 3;
-                    regionIdField = "city_id";
                     break;
                 case 6:
                     dimId = 7;
-                    regionIdField = "county_id";
                     break;
                 case 9:
                     dimId = 15;
-                    regionIdField = "town_id";
                     break;
             }
-            boolQueryBuilder.must(QueryBuilders.prefixQuery(regionIdField, regionId));
             boolQueryBuilder.must(QueryBuilders.termQuery("dim_id", dimId));
         }
 
@@ -179,6 +167,33 @@ public class BusinessService {
         }
 
         return getMapList("rsr_app_finance_stat_report_df_offline", boolQueryBuilder, params);
+    }
+
+    /**
+     * 判断是否需要添加区划查询条件
+     *
+     * @param boolQueryBuilder
+     * @param regionId
+     */
+    private void addRegionQueryCondition(BoolQueryBuilder boolQueryBuilder, String regionId) {
+        if (StrUtil.isNotEmpty(regionId)) {
+            String regionIdField = "village_id";
+            switch (regionId.length()) {
+                case 2:
+                    regionIdField = "province_id";
+                    break;
+                case 4:
+                    regionIdField = "city_id";
+                    break;
+                case 6:
+                    regionIdField = "county_id";
+                    break;
+                case 9:
+                    regionIdField = "town_id";
+                    break;
+            }
+            boolQueryBuilder.must(QueryBuilders.termQuery(regionIdField, regionId));
+        }
     }
 
     /**

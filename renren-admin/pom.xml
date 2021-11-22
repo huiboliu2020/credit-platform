@@ -5,9 +5,9 @@
 		<version>1.0.0</version>
 	</parent>
 	<modelVersion>4.0.0</modelVersion>
-	<artifactId>renren-admin</artifactId>
+	<artifactId>renren-admin-credit</artifactId>
 	<packaging>jar</packaging>
-	<description>renren-admin</description>
+	<description>renren-admin-credit</description>
 
 	<properties>
 		<quartz.version>2.3.0</quartz.version>

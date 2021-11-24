@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
-    <property name="LOG_CONTEXT_NAME" value="carbonmanage"/>
+    <property name="LOG_CONTEXT_NAME" value="creditplatform"/>
     <!--定义日志文件的存储地址 勿在 LogBack 的配置中使用相对路径-->
     <property name="LOG_HOME" value="logs/${LOG_CONTEXT_NAME}"/>
     <!-- 定义日志上下文的名称 -->

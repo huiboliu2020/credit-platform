@@ -3,8 +3,8 @@ spring:
     druid:
       #MySQL
       driver-class-name: com.mysql.cj.jdbc.Driver
-      url: jdbc:mysql://172.16.0.132:3306/credit_platform?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
-      username: ls
+      url: jdbc:mysql://172.16.0.8:3306/credit_platform?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+      username: credit
       password: ayiYdQFHj5s
       initial-size: 10
       max-active: 100
@@ -33,8 +33,8 @@ spring:
           config:
             multi-statement-allow: true
   redis:
-    database: 15
-    host: 172.16.0.132
+    database: 14
+    host: 172.16.0.4
     port: 6300
     password: JCT7pkJ7   # 密码（默认为空）
     timeout: 6000ms  # 连接超时时长（毫秒）

@@ -170,6 +170,54 @@ public class BusinessService {
     }
 
     /**
+     * 从es中分页查询经营主体基础信息
+     * rsr_dm_resource_base_info_df_offline
+     *
+     * @param params
+     * @return
+     */
+    public PageData<Map<String, Object>> businessEntityPage(Map<String, Object> params) throws Exception {
+        BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
+
+        // 增加按地区检索条件
+        String regionId = (String) params.get("regionId");
+        this.addRegionQueryCondition(boolQueryBuilder, regionId);
+
+        // 增加主体名称检索条件
+        String businessName = (String) params.get("businessName");
+        if (StrUtil.isNotEmpty(businessName)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("business_name.keyword", "*" + businessName + "*"));
+        }
+
+        // 增加主体类型检索条件
+        String businessType = (String) params.get("businessType");
+        if (StrUtil.isNotEmpty(businessType)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("business_type_code", businessType));
+        }
+
+        // 增加法人姓名检索条件
+        String legalPersonName = (String) params.get("legalPersonName");
+        if (StrUtil.isNotEmpty(legalPersonName)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("legal_person_name.keyword", "*" + legalPersonName + "*"));
+        }
+
+        // 增加按联系方式检索条件
+        String phone = (String) params.get("phone");
+        if (StrUtil.isNotEmpty(phone)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("phone.keyword", "*" + phone + "*"));
+        }
+
+        // 增加成立日期范围检索条件
+        String startDate = (String) params.get("startDate");
+        String endDate = (String) params.get("endDate");
+        if (StrUtil.isNotEmpty(startDate) && StrUtil.isNotEmpty(endDate)) {
+            boolQueryBuilder.must(QueryBuilders.rangeQuery("establish_date").gte(startDate).lte(endDate));
+        }
+
+        return getMapPageData("xny_app_business_base_info_df_offline", boolQueryBuilder, params);
+    }
+
+    /**
      * 判断是否需要添加区划查询条件
      *
      * @param boolQueryBuilder

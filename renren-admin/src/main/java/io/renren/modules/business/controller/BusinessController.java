@@ -86,4 +86,18 @@ public class BusinessController {
         List<Map<String, Object>> list = businessService.fundList(params);
         return new Result<List<Map<String, Object>>>().ok(list);
     }
+
+    @GetMapping("businessEntityPage")
+    @ApiOperation("经营主体基础信息分页")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = Constant.PAGE, value = "当前页码，从1开始", paramType = "query", required = true, dataType = "int"),
+            @ApiImplicitParam(name = Constant.LIMIT, value = "每页显示记录数", paramType = "query", required = true, dataType = "int"),
+            @ApiImplicitParam(name = Constant.ORDER_FIELD, value = "排序字段", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = Constant.ORDER, value = "排序方式，可选值(asc、desc)", paramType = "query", dataType = "String")
+    })
+    @RequiresPermissions("business:entity:page")
+    public Result<PageData<Map<String, Object>>> businessEntityPage(@ApiIgnore @RequestParam Map<String, Object> params) throws Exception {
+        PageData<Map<String, Object>> page = businessService.businessEntityPage(params);
+        return new Result<PageData<Map<String, Object>>>().ok(page);
+    }
 }

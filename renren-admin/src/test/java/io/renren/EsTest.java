@@ -46,7 +46,7 @@ public class EsTest {
         searchRequest.indices("rsr_dm_farmer_base_info_df_offline").source(searchSourceBuilder);
 
         SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
-
+        System.out.println("------------------------" + searchResponse.getScrollId());
         List<Map<String, Object>> maps = Stream.of(searchResponse.getHits().getHits()).map(SearchHit::getSourceAsMap).collect(Collectors.toList());
         System.out.println(maps);
     }

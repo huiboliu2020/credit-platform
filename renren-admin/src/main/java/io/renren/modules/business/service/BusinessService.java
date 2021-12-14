@@ -2,6 +2,7 @@ package io.renren.modules.business.service;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
+import cn.hutool.core.util.DesensitizedUtil;
 import cn.hutool.core.util.StrUtil;
 import io.renren.common.page.PageData;
 import lombok.extern.slf4j.Slf4j;
@@ -218,6 +219,108 @@ public class BusinessService {
     }
 
     /**
+     * 从es中分页查询宅基地基础信息
+     * TODO rsr_dm_resource_base_info_df_offline
+     *
+     * @param params
+     * @return
+     */
+    public PageData<Map<String, Object>> homesteadPage(Map<String, Object> params) throws Exception {
+        BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
+
+        // 增加按地区检索条件
+        String regionId = (String) params.get("regionId");
+        this.addRegionQueryCondition(boolQueryBuilder, regionId);
+
+        return getMapPageData("xny_app_business_base_info_df_offline", boolQueryBuilder, params);
+    }
+
+    /**
+     * 从es中分页查询宅基地房屋基础信息
+     * TODO rsr_dm_resource_base_info_df_offline
+     *
+     * @param params
+     * @return
+     */
+    public PageData<Map<String, Object>> homesteadHousePage(Map<String, Object> params) throws Exception {
+        BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
+
+        // 增加按地区检索条件
+        String regionId = (String) params.get("regionId");
+        this.addRegionQueryCondition(boolQueryBuilder, regionId);
+
+        return getMapPageData("xny_app_business_base_info_df_offline", boolQueryBuilder, params);
+    }
+
+    /**
+     * 从es中分页查询宅基地农户基础信息
+     * TODO rsr_dm_resource_base_info_df_offline
+     *
+     * @param params
+     * @return
+     */
+    public PageData<Map<String, Object>> homesteadFarmerPage(Map<String, Object> params) throws Exception {
+        BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
+
+        // 增加按地区检索条件
+        String regionId = (String) params.get("regionId");
+        this.addRegionQueryCondition(boolQueryBuilder, regionId);
+
+        return getMapPageData("xny_app_business_base_info_df_offline", boolQueryBuilder, params);
+    }
+
+    /**
+     * 从es中分页查询宅基户内成员基础信息
+     * TODO rsr_dm_resource_base_info_df_offline
+     *
+     * @param params
+     * @return
+     */
+    public PageData<Map<String, Object>> homesteadMemberPage(Map<String, Object> params) throws Exception {
+        BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
+
+        // 增加按地区检索条件
+        String regionId = (String) params.get("regionId");
+        this.addRegionQueryCondition(boolQueryBuilder, regionId);
+
+        return getMapPageData("xny_app_business_base_info_df_offline", boolQueryBuilder, params);
+    }
+
+    /**
+     * 从es中分页查询宅基户所有权人基础信息
+     * TODO rsr_dm_resource_base_info_df_offline
+     *
+     * @param params
+     * @return
+     */
+    public PageData<Map<String, Object>> homesteadOwnerPage(Map<String, Object> params) throws Exception {
+        BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
+
+        // 增加按地区检索条件
+        String regionId = (String) params.get("regionId");
+        this.addRegionQueryCondition(boolQueryBuilder, regionId);
+
+        return getMapPageData("xny_app_business_base_info_df_offline", boolQueryBuilder, params);
+    }
+
+    /**
+     * 从es中分页查询宅基户使用权人基础信息
+     * TODO rsr_dm_resource_base_info_df_offline
+     *
+     * @param params
+     * @return
+     */
+    public PageData<Map<String, Object>> homesteadHolderPage(Map<String, Object> params) throws Exception {
+        BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
+
+        // 增加按地区检索条件
+        String regionId = (String) params.get("regionId");
+        this.addRegionQueryCondition(boolQueryBuilder, regionId);
+
+        return getMapPageData("xny_app_business_base_info_df_offline", boolQueryBuilder, params);
+    }
+
+    /**
      * 判断是否需要添加区划查询条件
      *
      * @param boolQueryBuilder
@@ -294,10 +397,8 @@ public class BusinessService {
         SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
         log.info(index + "查询数据结束！！！");
         List<Map<String, Object>> mapList = Stream.of(searchResponse.getHits().getHits()).map(SearchHit::getSourceAsMap).collect(Collectors.toList());
-        if (CollUtil.isNotEmpty(mapList)) {
-            // 数据脱敏
-            this.dataMasking(mapList);
-        }
+        // 数据脱敏
+        this.dataDesensitize(mapList);
         return mapList;
     }
 
@@ -306,29 +407,24 @@ public class BusinessService {
      *
      * @param mapList
      */
-    private void dataMasking(List<Map<String, Object>> mapList) {
-        mapList.forEach(v -> {
-            // 手机号脱敏
-            String phone = (String) v.get("phone");
-            if (phone != null) {
-                v.put("phone", StrUtil.replace(phone, 3, 7, '*'));
-            }
-            // 身份证号脱敏
-            String idnumber = (String) v.get("idnumber");
-            if (idnumber != null) {
-                if (idnumber.length() >= 18) {
-                    v.put("idnumber", StrUtil.replace(idnumber, 6, 14, '*'));
-                } else {
-                    v.put("idnumber", StrUtil.replace(idnumber, 6, 12, '*'));
+    private void dataDesensitize(List<Map<String, Object>> mapList) {
+        if (CollUtil.isNotEmpty(mapList)) {
+            mapList.forEach(v -> {
+                // 手机号脱敏
+                String phone = (String) v.get("phone");
+                if (phone != null) {
+                    v.put("phone", DesensitizedUtil.mobilePhone(phone));
                 }
-            }
-        });
+                // 身份证号脱敏
+                String idnumber = (String) v.get("idnumber");
+                if (idnumber != null) {
+                    v.put("idnumber", DesensitizedUtil.idCardNum(idnumber, 6, 4));
+                }
+            });
+        }
     }
 
     public static void main(String[] args) {
-        String s = "13588888888";
-        System.out.println(StrUtil.fill(s, '*', 20, false));
-        System.out.println(StrUtil.replace(s, 3, 7, '*'));
-        System.out.println(StrUtil.replace("-", 3, 7, '*'));
+        System.out.println(DesensitizedUtil.mobilePhone("13888888888"));
     }
 }

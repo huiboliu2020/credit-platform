@@ -100,4 +100,88 @@ public class BusinessController {
         PageData<Map<String, Object>> page = businessService.businessEntityPage(params);
         return new Result<PageData<Map<String, Object>>>().ok(page);
     }
+
+    @GetMapping("homesteadPage")
+    @ApiOperation("宅基地基础信息分页")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = Constant.PAGE, value = "当前页码，从1开始", paramType = "query", required = true, dataType = "int"),
+            @ApiImplicitParam(name = Constant.LIMIT, value = "每页显示记录数", paramType = "query", required = true, dataType = "int"),
+            @ApiImplicitParam(name = Constant.ORDER_FIELD, value = "排序字段", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = Constant.ORDER, value = "排序方式，可选值(asc、desc)", paramType = "query", dataType = "String")
+    })
+    @RequiresPermissions("homestead:homestead:page")
+    public Result<PageData<Map<String, Object>>> homesteadPage(@ApiIgnore @RequestParam Map<String, Object> params) throws Exception {
+        PageData<Map<String, Object>> page = businessService.homesteadPage(params);
+        return new Result<PageData<Map<String, Object>>>().ok(page);
+    }
+
+    @GetMapping("homesteadHousePage")
+    @ApiOperation("宅基地房屋基础信息分页")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = Constant.PAGE, value = "当前页码，从1开始", paramType = "query", required = true, dataType = "int"),
+            @ApiImplicitParam(name = Constant.LIMIT, value = "每页显示记录数", paramType = "query", required = true, dataType = "int"),
+            @ApiImplicitParam(name = Constant.ORDER_FIELD, value = "排序字段", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = Constant.ORDER, value = "排序方式，可选值(asc、desc)", paramType = "query", dataType = "String")
+    })
+    @RequiresPermissions("homestead:house:page")
+    public Result<PageData<Map<String, Object>>> homesteadHousePage(@ApiIgnore @RequestParam Map<String, Object> params) throws Exception {
+        PageData<Map<String, Object>> page = businessService.homesteadHousePage(params);
+        return new Result<PageData<Map<String, Object>>>().ok(page);
+    }
+
+    @GetMapping("homesteadFarmerPage")
+    @ApiOperation("宅基地农户基础信息分页")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = Constant.PAGE, value = "当前页码，从1开始", paramType = "query", required = true, dataType = "int"),
+            @ApiImplicitParam(name = Constant.LIMIT, value = "每页显示记录数", paramType = "query", required = true, dataType = "int"),
+            @ApiImplicitParam(name = Constant.ORDER_FIELD, value = "排序字段", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = Constant.ORDER, value = "排序方式，可选值(asc、desc)", paramType = "query", dataType = "String")
+    })
+    @RequiresPermissions("homestead:farmer:page")
+    public Result<PageData<Map<String, Object>>> homesteadFarmerPage(@ApiIgnore @RequestParam Map<String, Object> params) throws Exception {
+        PageData<Map<String, Object>> page = businessService.homesteadFarmerPage(params);
+        return new Result<PageData<Map<String, Object>>>().ok(page);
+    }
+
+    @GetMapping("homesteadMemberPage")
+    @ApiOperation("宅基地户内成员基础信息分页")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = Constant.PAGE, value = "当前页码，从1开始", paramType = "query", required = true, dataType = "int"),
+            @ApiImplicitParam(name = Constant.LIMIT, value = "每页显示记录数", paramType = "query", required = true, dataType = "int"),
+            @ApiImplicitParam(name = Constant.ORDER_FIELD, value = "排序字段", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = Constant.ORDER, value = "排序方式，可选值(asc、desc)", paramType = "query", dataType = "String")
+    })
+    @RequiresPermissions("homestead:member:page")
+    public Result<PageData<Map<String, Object>>> homesteadMemberPage(@ApiIgnore @RequestParam Map<String, Object> params) throws Exception {
+        PageData<Map<String, Object>> page = businessService.homesteadMemberPage(params);
+        return new Result<PageData<Map<String, Object>>>().ok(page);
+    }
+
+    @GetMapping("homesteadOwnerPage")
+    @ApiOperation("宅基地所有权人基础信息分页")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = Constant.PAGE, value = "当前页码，从1开始", paramType = "query", required = true, dataType = "int"),
+            @ApiImplicitParam(name = Constant.LIMIT, value = "每页显示记录数", paramType = "query", required = true, dataType = "int"),
+            @ApiImplicitParam(name = Constant.ORDER_FIELD, value = "排序字段", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = Constant.ORDER, value = "排序方式，可选值(asc、desc)", paramType = "query", dataType = "String")
+    })
+    @RequiresPermissions("homestead:owner:page")
+    public Result<PageData<Map<String, Object>>> homesteadOwnerPage(@ApiIgnore @RequestParam Map<String, Object> params) throws Exception {
+        PageData<Map<String, Object>> page = businessService.homesteadOwnerPage(params);
+        return new Result<PageData<Map<String, Object>>>().ok(page);
+    }
+
+    @GetMapping("homesteadHolderPage")
+    @ApiOperation("宅基地使用权人基础信息分页")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = Constant.PAGE, value = "当前页码，从1开始", paramType = "query", required = true, dataType = "int"),
+            @ApiImplicitParam(name = Constant.LIMIT, value = "每页显示记录数", paramType = "query", required = true, dataType = "int"),
+            @ApiImplicitParam(name = Constant.ORDER_FIELD, value = "排序字段", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = Constant.ORDER, value = "排序方式，可选值(asc、desc)", paramType = "query", dataType = "String")
+    })
+    @RequiresPermissions("homestead:holder:page")
+    public Result<PageData<Map<String, Object>>> homesteadHolderPage(@ApiIgnore @RequestParam Map<String, Object> params) throws Exception {
+        PageData<Map<String, Object>> page = businessService.homesteadHolderPage(params);
+        return new Result<PageData<Map<String, Object>>>().ok(page);
+    }
 }

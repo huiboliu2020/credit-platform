@@ -278,7 +278,7 @@ public class BusinessService {
         // 增加按地区检索条件
         String regionId = (String) params.get("regionId");
         this.addRegionQueryCondition(boolQueryBuilder, regionId);
-       
+
         // 增加宅基地代码检索条件
         String zjddm = (String) params.get("zjddm");
         if (StrUtil.isNotEmpty(zjddm)) {
@@ -313,6 +313,12 @@ public class BusinessService {
         String fwjg = (String) params.get("fwjg");
         if (StrUtil.isNotEmpty(fwjg)) {
             boolQueryBuilder.must(QueryBuilders.termQuery("fwjg", fwjg));
+        }
+
+        // 增加房屋用途检索条件
+        String fwyt = (String) params.get("fwyt");
+        if (StrUtil.isNotEmpty(fwyt)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("fwyt", fwyt));
         }
 
         // 增加房屋类型检索条件

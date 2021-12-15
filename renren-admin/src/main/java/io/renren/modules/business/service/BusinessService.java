@@ -220,7 +220,7 @@ public class BusinessService {
 
     /**
      * 从es中分页查询宅基地基础信息
-     * TODO rsr_dm_resource_base_info_df_offline
+     * homestead_out_homestead_base_info_df_offline
      *
      * @param params
      * @return
@@ -232,12 +232,42 @@ public class BusinessService {
         String regionId = (String) params.get("regionId");
         this.addRegionQueryCondition(boolQueryBuilder, regionId);
 
-        return getMapPageData("xny_app_business_base_info_df_offline", boolQueryBuilder, params);
+        // 增加宅基地代码检索条件
+        String zjddm = (String) params.get("zjddm");
+        if (StrUtil.isNotEmpty(zjddm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("zjddm.keyword", "*" + zjddm + "*"));
+        }
+
+        // 增加是否超占检索条件
+        String sfcz = (String) params.get("sfcz");
+        if (StrUtil.isNotEmpty(sfcz)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("sfcz", sfcz));
+        }
+
+        // 增加宅基地取得方式检索条件
+        String zjdqdfs = (String) params.get("zjdqdfs");
+        if (StrUtil.isNotEmpty(zjdqdfs)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("zjdqdfs", zjdqdfs));
+        }
+
+        // 增加是否发证检索条件
+        String sffz = (String) params.get("sffz");
+        if (StrUtil.isNotEmpty(sffz)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("sffz", sffz));
+        }
+
+        // 增加数据来源检索条件
+        String sjly = (String) params.get("sjly");
+        if (StrUtil.isNotEmpty(sjly)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("sjly", sjly));
+        }
+
+        return getMapPageData("homestead_out_homestead_base_info_df_offline", boolQueryBuilder, params);
     }
 
     /**
      * 从es中分页查询宅基地房屋基础信息
-     * TODO rsr_dm_resource_base_info_df_offline
+     * homestead_out_house_base_info_df_offline
      *
      * @param params
      * @return
@@ -248,13 +278,67 @@ public class BusinessService {
         // 增加按地区检索条件
         String regionId = (String) params.get("regionId");
         this.addRegionQueryCondition(boolQueryBuilder, regionId);
+       
+        // 增加宅基地代码检索条件
+        String zjddm = (String) params.get("zjddm");
+        if (StrUtil.isNotEmpty(zjddm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("zjddm.keyword", "*" + zjddm + "*"));
+        }
 
-        return getMapPageData("xny_app_business_base_info_df_offline", boolQueryBuilder, params);
+        // 增农民房屋代码检索条件
+        String nmfwdm = (String) params.get("nmfwdm");
+        if (StrUtil.isNotEmpty(nmfwdm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("nmfwdm.keyword", "*" + nmfwdm + "*"));
+        }
+
+        // 增农不动产单元号检索条件
+        String bdcdyh = (String) params.get("bdcdyh");
+        if (StrUtil.isNotEmpty(bdcdyh)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("bdcdyh.keyword", "*" + bdcdyh + "*"));
+        }
+
+        // 增加户型检索条件
+        String hx = (String) params.get("hx");
+        if (StrUtil.isNotEmpty(hx)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("hx", hx));
+        }
+
+        // 增加户型结构检索条件
+        String hxjg = (String) params.get("hxjg");
+        if (StrUtil.isNotEmpty(hxjg)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("hxjg", hxjg));
+        }
+
+        // 增加房屋结构检索条件
+        String fwjg = (String) params.get("fwjg");
+        if (StrUtil.isNotEmpty(fwjg)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("fwjg", fwjg));
+        }
+
+        // 增加房屋类型检索条件
+        String fwlx = (String) params.get("fwlx");
+        if (StrUtil.isNotEmpty(fwlx)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("fwlx", fwlx));
+        }
+
+        // 增加房屋性质检索条件
+        String fwxz = (String) params.get("fwxz");
+        if (StrUtil.isNotEmpty(fwxz)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("fwxz", fwxz));
+        }
+
+        // 增加数据来源检索条件
+        String sjly = (String) params.get("sjly");
+        if (StrUtil.isNotEmpty(sjly)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("sjly", sjly));
+        }
+
+        return getMapPageData("homestead_out_house_base_info_df_offline", boolQueryBuilder, params);
     }
 
     /**
      * 从es中分页查询宅基地农户基础信息
-     * TODO rsr_dm_resource_base_info_df_offline
+     * homestead_out_household_base_info_df_offline
      *
      * @param params
      * @return
@@ -266,12 +350,12 @@ public class BusinessService {
         String regionId = (String) params.get("regionId");
         this.addRegionQueryCondition(boolQueryBuilder, regionId);
 
-        return getMapPageData("xny_app_business_base_info_df_offline", boolQueryBuilder, params);
+        return getMapPageData("homestead_out_household_base_info_df_offline", boolQueryBuilder, params);
     }
 
     /**
      * 从es中分页查询宅基户内成员基础信息
-     * TODO rsr_dm_resource_base_info_df_offline
+     * homestead_out_household_mem_base_info_df_offline
      *
      * @param params
      * @return
@@ -283,12 +367,12 @@ public class BusinessService {
         String regionId = (String) params.get("regionId");
         this.addRegionQueryCondition(boolQueryBuilder, regionId);
 
-        return getMapPageData("xny_app_business_base_info_df_offline", boolQueryBuilder, params);
+        return getMapPageData("homestead_out_household_mem_base_info_df_offline", boolQueryBuilder, params);
     }
 
     /**
      * 从es中分页查询宅基户所有权人基础信息
-     * TODO rsr_dm_resource_base_info_df_offline
+     * homestead_out_owner_base_info_df_offline
      *
      * @param params
      * @return
@@ -300,12 +384,12 @@ public class BusinessService {
         String regionId = (String) params.get("regionId");
         this.addRegionQueryCondition(boolQueryBuilder, regionId);
 
-        return getMapPageData("xny_app_business_base_info_df_offline", boolQueryBuilder, params);
+        return getMapPageData("homestead_out_owner_base_info_df_offline", boolQueryBuilder, params);
     }
 
     /**
      * 从es中分页查询宅基户使用权人基础信息
-     * TODO rsr_dm_resource_base_info_df_offline
+     * homestead_out_user_base_info_df_offline
      *
      * @param params
      * @return
@@ -317,7 +401,7 @@ public class BusinessService {
         String regionId = (String) params.get("regionId");
         this.addRegionQueryCondition(boolQueryBuilder, regionId);
 
-        return getMapPageData("xny_app_business_base_info_df_offline", boolQueryBuilder, params);
+        return getMapPageData("homestead_out_user_base_info_df_offline", boolQueryBuilder, params);
     }
 
     /**

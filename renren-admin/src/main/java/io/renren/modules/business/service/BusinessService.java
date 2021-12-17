@@ -67,7 +67,16 @@ public class BusinessService {
             boolQueryBuilder.must(QueryBuilders.wildcardQuery("phone.keyword", "*" + phone + "*"));
         }
 
-        return getMapPageData("rsr_dm_farmer_base_info_df_offline", boolQueryBuilder, params);
+        PageData<Map<String, Object>> page = getMapPageData("rsr_dm_farmer_base_info_df_offline", boolQueryBuilder, params);
+        // 证件号码和手机号脱敏
+        page.getList().forEach(v -> {
+            String idnumber2 = Convert.toStr(v.get("idnumber"), "");
+            v.put("idnumber", DesensitizedUtil.idCardNum(idnumber2, 6, idnumber2.length() >= 18 ? 4 : 3));
+            String phone2 = Convert.toStr(v.get("phone"), "");
+            v.put("phone", DesensitizedUtil.mobilePhone(phone2));
+        });
+
+        return page;
     }
 
     /**
@@ -215,7 +224,14 @@ public class BusinessService {
             boolQueryBuilder.must(QueryBuilders.rangeQuery("establish_date").gte(startDate).lte(endDate));
         }
 
-        return getMapPageData("xny_app_business_base_info_df_offline", boolQueryBuilder, params);
+        PageData<Map<String, Object>> page = getMapPageData("xny_app_business_base_info_df_offline", boolQueryBuilder, params);
+        // 联系电话脱敏
+        page.getList().forEach(v -> {
+            String phone2 = Convert.toStr(v.get("phone"), "");
+            v.put("phone", DesensitizedUtil.mobilePhone(phone2));
+        });
+
+        return page;
     }
 
     /**
@@ -356,7 +372,60 @@ public class BusinessService {
         String regionId = (String) params.get("regionId");
         this.addRegionQueryCondition(boolQueryBuilder, regionId);
 
-        return getMapPageData("homestead_out_household_base_info_df_offline", boolQueryBuilder, params);
+        // 增农农户代码检索条件
+        String nhdm = (String) params.get("nhdm");
+        if (StrUtil.isNotEmpty(nhdm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("nhdm.keyword", "*" + nhdm + "*"));
+        }
+
+        // 增农户主姓名检索条件
+        String hzxm = (String) params.get("hzxm");
+        if (StrUtil.isNotEmpty(hzxm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("hzxm.keyword", "*" + hzxm + "*"));
+        }
+
+        // 增加户主证件类型检索条件
+        String hzzjlx = (String) params.get("hzzjlx");
+        if (StrUtil.isNotEmpty(hzzjlx)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("hzzjlx", hzzjlx));
+        }
+
+        // 增农户主证件号码检索条件
+        String hzzjhm = (String) params.get("hzzjhm");
+        if (StrUtil.isNotEmpty(hzzjhm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("hzzjhm.keyword", "*" + hzzjhm + "*"));
+        }
+
+        // 增加是否五保户检索条件
+        String sfwbh = (String) params.get("sfwbh");
+        if (StrUtil.isNotEmpty(sfwbh)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("sfwbh", sfwbh));
+        }
+
+        // 增加是否贫困户检索条件
+        String sfpkh = (String) params.get("sfpkh");
+        if (StrUtil.isNotEmpty(sfpkh)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("sfpkh", sfpkh));
+        }
+
+        // 增加数据来源检索条件
+        String sjly = (String) params.get("sjly");
+        if (StrUtil.isNotEmpty(sjly)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("sjly", sjly));
+        }
+
+        PageData<Map<String, Object>> page = getMapPageData("homestead_out_household_base_info_df_offline", boolQueryBuilder, params);
+        // 证件号码脱敏
+        page.getList().forEach(v -> {
+            String zjhm = Convert.toStr(v.get("hzzjhm"), "");
+            if (zjhm.length() >= 18) {
+                v.put("hzzjhm", DesensitizedUtil.idCardNum(zjhm, 6, 4));
+            } else {
+                v.put("hzzjhm", DesensitizedUtil.idCardNum(zjhm, 6, 3));
+            }
+        });
+
+        return page;
     }
 
     /**
@@ -373,7 +442,40 @@ public class BusinessService {
         String regionId = (String) params.get("regionId");
         this.addRegionQueryCondition(boolQueryBuilder, regionId);
 
-        return getMapPageData("homestead_out_household_mem_base_info_df_offline", boolQueryBuilder, params);
+        // 增加农农户代码检索条件
+        String nhdm = (String) params.get("nhdm");
+        if (StrUtil.isNotEmpty(nhdm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("nhdm.keyword", "*" + nhdm + "*"));
+        }
+
+        // 增加农姓名检索条件
+        String xm = (String) params.get("xm");
+        if (StrUtil.isNotEmpty(xm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("xm.keyword", "*" + xm + "*"));
+        }
+
+        // 增加农证件号码检索条件
+        String zjhm = (String) params.get("zjhm");
+        if (StrUtil.isNotEmpty(zjhm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("zjhm.keyword", "*" + zjhm + "*"));
+        }
+
+        // 增加是否本集体经济组织成员检索条件
+        String sfbjtjjzzcy = (String) params.get("sfbjtjjzzcy");
+        if (StrUtil.isNotEmpty(sfbjtjjzzcy)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("sfbjtjjzzcy", sfbjtjjzzcy));
+        }
+
+        PageData<Map<String, Object>> page = getMapPageData("homestead_out_household_mem_base_info_df_offline", boolQueryBuilder, params);
+        // 证件号码和手机号脱敏
+        page.getList().forEach(v -> {
+            String zjhm2 = Convert.toStr(v.get("zjhm"), "");
+            v.put("zjhm", DesensitizedUtil.idCardNum(zjhm2, 6, zjhm2.length() >= 18 ? 4 : 3));
+            String lxdh = Convert.toStr(v.get("lxdh"), "");
+            v.put("lxdh", DesensitizedUtil.mobilePhone(lxdh));
+        });
+
+        return page;
     }
 
     /**
@@ -390,7 +492,46 @@ public class BusinessService {
         String regionId = (String) params.get("regionId");
         this.addRegionQueryCondition(boolQueryBuilder, regionId);
 
-        return getMapPageData("homestead_out_owner_base_info_df_offline", boolQueryBuilder, params);
+        // 增加所有权人代码检索条件
+        String suyqrdm = (String) params.get("suyqrdm");
+        if (StrUtil.isNotEmpty(suyqrdm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("suyqrdm.keyword", "*" + suyqrdm + "*"));
+        }
+
+        // 增加所有权人姓名检索条件
+        String suyqrmc = (String) params.get("suyqrmc");
+        if (StrUtil.isNotEmpty(suyqrmc)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("suyqrmc.keyword", "*" + suyqrmc + "*"));
+        }
+
+        // 增加代表人证件号码检索条件
+        String dbrzjhm = (String) params.get("dbrzjhm");
+        if (StrUtil.isNotEmpty(dbrzjhm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("dbrzjhm.keyword", "*" + dbrzjhm + "*"));
+        }
+
+        // 增加所有权性质检索条件
+        String suyqxz = (String) params.get("suyqxz");
+        if (StrUtil.isNotEmpty(suyqxz)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("suyqxz", suyqxz));
+        }
+
+        // 增加是否成立农村集体经济组织检索条件
+        String sfclncjtjjzz = (String) params.get("sfclncjtjjzz");
+        if (StrUtil.isNotEmpty(sfclncjtjjzz)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("sfclncjtjjzz", sfclncjtjjzz));
+        }
+
+        PageData<Map<String, Object>> page = getMapPageData("homestead_out_owner_base_info_df_offline", boolQueryBuilder, params);
+        // 证件号码和手机号脱敏
+        page.getList().forEach(v -> {
+            String dbrzjhm2 = Convert.toStr(v.get("dbrzjhm"), "");
+            v.put("dbrzjhm", DesensitizedUtil.idCardNum(dbrzjhm2, 6, dbrzjhm2.length() >= 18 ? 4 : 3));
+            String dbrlxdh = Convert.toStr(v.get("dbrlxdh"), "");
+            v.put("dbrlxdh", DesensitizedUtil.mobilePhone(dbrlxdh));
+        });
+
+        return page;
     }
 
     /**
@@ -407,7 +548,44 @@ public class BusinessService {
         String regionId = (String) params.get("regionId");
         this.addRegionQueryCondition(boolQueryBuilder, regionId);
 
-        return getMapPageData("homestead_out_user_base_info_df_offline", boolQueryBuilder, params);
+        // 增加使用权人代码检索条件
+        String shyqrdm = (String) params.get("shyqrdm");
+        if (StrUtil.isNotEmpty(shyqrdm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("shyqrdm.keyword", "*" + shyqrdm + "*"));
+        }
+
+        // 增加宅基地代码检索条件
+        String zjddm = (String) params.get("zjddm");
+        if (StrUtil.isNotEmpty(zjddm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("zjddm.keyword", "*" + zjddm + "*"));
+        }
+
+        // 增加农民房屋代码检索条件
+        String nmfwdm = (String) params.get("nmfwdm");
+        if (StrUtil.isNotEmpty(nmfwdm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("nmfwdm.keyword", "*" + nmfwdm + "*"));
+        }
+
+        // 增加证件类型检索条件
+        String shyqrdbzjlx = (String) params.get("shyqrdbzjlx");
+        if (StrUtil.isNotEmpty(shyqrdbzjlx)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("shyqrdbzjlx", shyqrdbzjlx));
+        }
+
+        // 增加权利人类型检索条件
+        String qlrlx = (String) params.get("qlrlx");
+        if (StrUtil.isNotEmpty(qlrlx)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("qlrlx", qlrlx));
+        }
+
+        PageData<Map<String, Object>> page = getMapPageData("homestead_out_user_base_info_df_offline", boolQueryBuilder, params);
+        // 证件号码脱敏
+        page.getList().forEach(v -> {
+            String shyqrdbzjhm = Convert.toStr(v.get("shyqrdbzjhm"), "");
+            v.put("shyqrdbzjhm", DesensitizedUtil.idCardNum(shyqrdbzjhm, 6, shyqrdbzjhm.length() >= 18 ? 4 : 3));
+        });
+
+        return page;
     }
 
     /**
@@ -487,34 +665,10 @@ public class BusinessService {
         SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
         log.info(index + "查询数据结束！！！");
         List<Map<String, Object>> mapList = Stream.of(searchResponse.getHits().getHits()).map(SearchHit::getSourceAsMap).collect(Collectors.toList());
-        // 数据脱敏
-        this.dataDesensitize(mapList);
         return mapList;
     }
 
-    /**
-     * 对返回数据中手机号，身份证号等敏感信息脱敏
-     *
-     * @param mapList
-     */
-    private void dataDesensitize(List<Map<String, Object>> mapList) {
-        if (CollUtil.isNotEmpty(mapList)) {
-            mapList.forEach(v -> {
-                // 手机号脱敏
-                String phone = (String) v.get("phone");
-                if (phone != null) {
-                    v.put("phone", DesensitizedUtil.mobilePhone(phone));
-                }
-                // 身份证号脱敏
-                String idnumber = (String) v.get("idnumber");
-                if (idnumber != null) {
-                    v.put("idnumber", DesensitizedUtil.idCardNum(idnumber, 6, 4));
-                }
-            });
-        }
-    }
-
     public static void main(String[] args) {
-        System.out.println(DesensitizedUtil.mobilePhone("13888888888"));
+        System.out.println(DesensitizedUtil.mobilePhone(null));
     }
 }

@@ -15,6 +15,7 @@ import io.renren.common.utils.IpUtils;
 import io.renren.common.utils.Result;
 import io.renren.modules.log.entity.SysLogErrorEntity;
 import io.renren.modules.log.service.SysLogErrorService;
+import org.apache.shiro.authz.UnauthorizedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,6 +58,11 @@ public class RenExceptionHandler {
 		result.error(ErrorCode.DB_RECORD_EXISTS);
 
 		return result;
+	}
+
+	@ExceptionHandler(UnauthorizedException.class)
+	public Result unauthorizedExceptionHandler(UnauthorizedException e) {
+		return new Result().error("token无访问权限");
 	}
 
 	@ExceptionHandler(Exception.class)

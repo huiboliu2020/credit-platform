@@ -67,7 +67,7 @@ public class BusinessService {
             boolQueryBuilder.must(QueryBuilders.wildcardQuery("phone.keyword", "*" + phone + "*"));
         }
 
-        PageData<Map<String, Object>> page = getMapPageData("rsr_dm_farmer_base_info_df_offline", boolQueryBuilder, params);
+        PageData<Map<String, Object>> page = getMapPageData("rsr_app_farmer_base_info_df_offline", boolQueryBuilder, params);
         // 证件号码和手机号脱敏
         page.getList().forEach(v -> {
             String idnumber2 = Convert.toStr(v.get("idnumber"), "");

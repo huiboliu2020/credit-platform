@@ -1,6 +1,5 @@
 package io.renren.modules.util;
 
-import cn.hutool.core.date.DateUnit;
 import cn.hutool.core.date.DateUtil;
 import com.alibaba.fastjson.JSONObject;
 import io.renren.common.exception.RenException;
@@ -14,7 +13,10 @@ import org.springframework.web.client.RestTemplate;
 
 import java.net.URLDecoder;
 import java.net.URLEncoder;
-import java.util.*;
+import java.util.Date;
+import java.util.Map;
+import java.util.SortedMap;
+import java.util.TreeMap;
 
 @Slf4j
 public class RestTemplateUtil {
@@ -106,6 +108,6 @@ public class RestTemplateUtil {
         //获取签名
         String paramsSign = SignUtil.getParamsSign(paramMap);
         map.put("U_PARAMS_SIGN", paramsSign);
-        map.put("U_PARAMS_TIMESTAMP", DateUtil.format(new Date(), "YYYYMMddHHmmss"));
+        map.put("U_PARAMS_TIMESTAMP", DateUtil.format(new Date(), "yyyyMMddHHmmss"));
     }
 }

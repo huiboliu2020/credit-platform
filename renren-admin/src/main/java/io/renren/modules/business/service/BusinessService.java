@@ -5,6 +5,7 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.DesensitizedUtil;
 import cn.hutool.core.util.StrUtil;
 import io.renren.common.page.PageData;
+import io.renren.modules.util.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.action.search.SearchRequest;
 import org.elasticsearch.action.search.SearchResponse;
@@ -16,6 +17,7 @@ import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.search.SearchHit;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
+import org.elasticsearch.search.sort.SortOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -651,6 +653,10 @@ public class BusinessService {
     private List<Map<String, Object>> getMapList(String index, BoolQueryBuilder boolQueryBuilder, Map<String, Object> params) throws IOException {
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.query(boolQueryBuilder);
+        if (StringUtils.isNotEmpty(params.get("orderField")) && StringUtils.isNotEmpty(params.get("order"))) {
+            String order = params.get("order").toString();
+            searchSourceBuilder.sort((String) params.get("orderField"), "desc".equals(order) ? SortOrder.DESC : SortOrder.ASC);
+        }
         if (params.containsKey("page")) {
             int page = Convert.toInt(params.get("page"), 1);
             int size = Convert.toInt(params.get("limit"), 10);
@@ -668,7 +674,73 @@ public class BusinessService {
         return mapList;
     }
 
-    public static void main(String[] args) {
-        System.out.println(DesensitizedUtil.mobilePhone(null));
+    /**
+     * 查询最大日期项
+     *
+     * @return
+     * @throws IOException
+     */
+    public String getMaxStatTime() throws IOException {
+        String index = "personas_dm_reco_economy_score_df";
+        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
+        searchSourceBuilder.sort("stat_date", SortOrder.DESC);
+        searchSourceBuilder.from(0).size(1);
+
+        SearchRequest searchRequest = new SearchRequest();
+        searchRequest.indices(index).source(searchSourceBuilder).preference("1"); // 设置preference值，解决每次查询不同分片，相同条件返回不同数据问题
+        log.info(index + "-->" + searchSourceBuilder);
+
+        log.info(index + "查询数据开始。。。");
+        SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
+        log.info(index + "查询数据结束！！！");
+        List<Map<String, Object>> mapList = Stream.of(searchResponse.getHits().getHits()).map(SearchHit::getSourceAsMap).collect(Collectors.toList());
+        String statDate = "";
+        if (!mapList.isEmpty()) {
+            statDate = mapList.get(0).get("stat_date").toString();
+        }
+        log.info("最大日期是：{}", statDate);
+        return statDate;
     }
+
+
+    /**
+     * 从es中分页查询农村集体经济发展指数
+     * personas_dm_reco_economy_score_df
+     *
+     * @param params
+     * @return
+     */
+    public PageData<Map<String, Object>> economyPage(Map<String, Object> params) throws Exception {
+        BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
+
+        // 增加按地区检索条件
+        String regionId = (String) params.get("regionId");
+        this.addRegionQueryCondition(boolQueryBuilder, regionId);
+
+        // 增加村集体名称检索条件
+        String villageName = (String) params.get("villageName");
+        if (StrUtil.isNotEmpty(villageName)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("city_county_town_village_name", "*" + villageName + "*"));
+        }
+
+        // 增加日期检索条件
+        String statTime = (String) params.get("statTime");
+        if (StrUtil.isNotEmpty(statTime)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("stat_date", statTime));
+        } else{
+            boolQueryBuilder.must(QueryBuilders.termQuery("stat_date", getMaxStatTime()));
+        }
+
+        // 增加经济发展评级检索条件
+        String level = (String) params.get("level");
+        if (StrUtil.isNotEmpty(level)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("village_total_score_level_desc", level));
+        }
+
+
+        PageData<Map<String, Object>> page = getMapPageData("personas_dm_reco_economy_score_df", boolQueryBuilder, params);
+
+        return page;
+    }
+
 }

@@ -655,6 +655,10 @@ public class BusinessService {
         searchSourceBuilder.query(boolQueryBuilder);
         if (StringUtils.isNotEmpty(params.get("orderField")) && StringUtils.isNotEmpty(params.get("order"))) {
             String order = params.get("order").toString();
+            // 评级按照总分值排序
+            if("village_total_score_level_desc".equals((String) params.get("orderField"))){
+                params.put("orderField","village_total_score");
+            }
             searchSourceBuilder.sort((String) params.get("orderField"), "desc".equals(order) ? SortOrder.DESC : SortOrder.ASC);
         }
         if (params.containsKey("page")) {

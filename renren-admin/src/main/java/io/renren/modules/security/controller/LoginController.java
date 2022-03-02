@@ -179,6 +179,7 @@ public class LoginController {
 			map.put("regionId",user.getRegionId());
 			map.put("username",user.getUsername());
 			map.put("realName",user.getRealName());
+			map.put("platformFlag",PlatformFlagEnum.NXDSJ.getValue());
 		} else if(result.getCode() == 0){
 			map.put("userToken",((Map<String, Object>) result.getData()).get("token"));
 			map.put("userId",user.getId());

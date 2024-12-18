@@ -73,17 +73,17 @@ public class BusinessController {
         List<Map<String, Object>> list = page.getList();
         for (Map<String, Object> map : list) {
             FarmerDTO dto = new FarmerDTO();
-            dto.setVillageName(map.get("village_name").toString());
+            dto.setVillage_name(map.get("village_name").toString());
             dto.setAddress(map.get("address").toString());
-            dto.setTypeDesc(map.get("type_desc").toString());
+            dto.setType_desc(map.get("type_desc").toString());
             dto.setFname(map.get("fname").toString());
-            dto.setRelationshipDesc(map.get("relationship_desc").toString());
+            dto.setRelationship_desc(map.get("relationship_desc").toString());
             dto.setPhone(map.get("phone").toString());
             dto.setSexDesc(map.get("sex_desc").toString());
             dto.setIdnumber(map.get("idnumber").toString());
             dto.setNation(map.get("nation").toString());
-            dto.setContractedLandArea2(map.get("contracted_land_area2").toString());
-            dto.setHomesteadArea1(map.get("homestead_area1").toString());
+            dto.setContracted_land_area2(map.get("contracted_land_area2").toString());
+            dto.setHomestead_area1(map.get("homestead_area1").toString());
             farmerDTOList.add(dto);
         }
         ExcelUtils.exportExcelToTarget(response, null, farmerDTOList, FarmerExcel.class);

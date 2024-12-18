@@ -12,15 +12,15 @@ public class HomesteadOwnerDto implements Serializable {
     private String suyqrdm;
     private String qydm;
     private String suyqrmc;
-    private String suyqxz;
+    private String suyqxz_desc;
     private String dbrxm;
-    private String dbrzjlx;
+    private String dbrzjlx_desc;
     private String dbrzjhm;
     private String dbrlxdh;
     private String dbrtxdz;
     private String dbryzbm;
-    private String sfclncjtjjzz;
-    private String sjly;
+    private String sfclncjtjjzz_desc;
+    private String sjly_desc;
 
 
 

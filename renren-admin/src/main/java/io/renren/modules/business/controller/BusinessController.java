@@ -5,13 +5,11 @@ import io.renren.common.constant.Constant;
 import io.renren.common.page.PageData;
 import io.renren.common.utils.ExcelUtils;
 import io.renren.common.utils.Result;
-import io.renren.modules.business.excel.HomesteadHolderExcel;
-import io.renren.modules.business.excel.HomesteadMemberExcel;
+import io.renren.modules.business.dto.HomesteadHouseDto;
+import io.renren.modules.business.excel.*;
 import io.renren.modules.business.dto.FarmerDTO;
 import io.renren.modules.business.dto.HomesteadDTO;
 import io.renren.modules.business.dto.HomesteadOwnerDto;
-import io.renren.modules.business.excel.FarmerExcel;
-import io.renren.modules.business.excel.HomesteadOwnerExcel;
 import io.renren.modules.business.service.BusinessService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -55,46 +53,11 @@ public class BusinessController {
         return new Result<PageData<Map<String, Object>>>().ok(page);
     }
 
-    @GetMapping("farmerExport")
-    @ApiOperation("农户基础信息导出")
-    @LogOperation("农户基础信息导出")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = Constant.PAGE, value = "当前页码，从1开始", paramType = "query", required = true, dataType = "int"),
-            @ApiImplicitParam(name = Constant.LIMIT, value = "每页显示记录数", paramType = "query", required = true, dataType = "int"),
-            @ApiImplicitParam(name = Constant.ORDER_FIELD, value = "排序字段", paramType = "query", dataType = "String"),
-            @ApiImplicitParam(name = Constant.ORDER, value = "排序方式，可选值(asc、desc)", paramType = "query", dataType = "String")
-    })
-//    @RequiresPermissions("business:farmer:page")
-    public void farmerExport(@ApiIgnore @RequestParam Map<String, Object> params, HttpServletResponse response) throws Exception {
-        params.put("page",1);
-        params.put("limit",200);
-        PageData<Map<String, Object>> page = businessService.farmerPage(params);
-        List<FarmerDTO> farmerDTOList = new ArrayList<>();
-        List<Map<String, Object>> list = page.getList();
-        for (Map<String, Object> map : list) {
-            FarmerDTO dto = new FarmerDTO();
-            dto.setVillage_name(map.get("village_name").toString());
-            dto.setAddress(map.get("address").toString());
-            dto.setType_desc(map.get("type_desc").toString());
-            dto.setFname(map.get("fname").toString());
-            dto.setRelationship_desc(map.get("relationship_desc").toString());
-            dto.setPhone(map.get("phone").toString());
-            dto.setSexDesc(map.get("sex_desc").toString());
-            dto.setIdnumber(map.get("idnumber").toString());
-            dto.setNation(map.get("nation").toString());
-            dto.setContracted_land_area2(map.get("contracted_land_area2").toString());
-            dto.setHomestead_area1(map.get("homestead_area1").toString());
-            farmerDTOList.add(dto);
-        }
-        ExcelUtils.exportExcelToTarget(response, null, farmerDTOList, FarmerExcel.class);
-    }
-
     @GetMapping("exportFarmer")
     public void exportFarmer(@ApiIgnore @RequestParam Map<String, Object> params,@ApiIgnore HttpServletResponse response) throws Exception {
         List<FarmerDTO> list = businessService.exportFarmer(params, response);
 
-        ExcelUtils.exportExcelToTarget(response, "农户基础数据", list, FarmerExcel.class);
-
+        ExcelUtils.exportExcelToTarget(response, "农户信息", list, FarmerExcel.class);
     }
 
     @GetMapping("assetPage")
@@ -200,7 +163,7 @@ public class BusinessController {
     public void exportHomestead(@ApiIgnore @RequestParam Map<String, Object> params,@ApiIgnore HttpServletResponse response) throws Exception {
         List<HomesteadDTO> list = businessService.exportHomestead(params, response);
 
-        ExcelUtils.exportExcelToTarget(response, "宅基地信息", list, FarmerExcel.class);
+        ExcelUtils.exportExcelToTarget(response, "宅基地信息", list, HomesteadExcel.class);
 
     }
 
@@ -216,6 +179,14 @@ public class BusinessController {
     public Result<PageData<Map<String, Object>>> homesteadHousePage(@ApiIgnore @RequestParam Map<String, Object> params) throws Exception {
         PageData<Map<String, Object>> page = businessService.homesteadHousePage(params);
         return new Result<PageData<Map<String, Object>>>().ok(page);
+    }
+
+    @GetMapping("exporthomesteadHouse")
+    @ApiOperation("导出宅基地房屋基础信息")
+    @LogOperation("导出宅基地房屋基础信息")
+    public void exporthomesteadHouse(@ApiIgnore @RequestParam Map<String, Object> params,@ApiIgnore HttpServletResponse response) throws Exception {
+        List<HomesteadHouseDto> list = businessService.exporthomesteadHouse(params, response);
+        ExcelUtils.exportExcelToTarget(response, "宅基地房屋基础信息", list, HomesteadHouseExcel.class);
     }
 
     @GetMapping("homesteadFarmerPage")
@@ -265,9 +236,7 @@ public class BusinessController {
     @LogOperation("导出宅基地所有权人基础信息")
     public void exportHomesteadOwner(@ApiIgnore @RequestParam Map<String, Object> params,@ApiIgnore HttpServletResponse response) throws Exception {
         List<HomesteadOwnerDto> list = businessService.exportHomesteadOwner(params, response);
-
         ExcelUtils.exportExcelToTarget(response, "宅基地所有权人基础信息", list, HomesteadOwnerExcel.class);
-
     }
 
 

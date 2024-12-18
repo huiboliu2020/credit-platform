@@ -17,18 +17,18 @@ public class HomesteadDTO implements Serializable {
     private String sfcz_desc;
     // 超占面积
     private String czmj;
-    // 是否发证
-    private String sffz_desc;
-    // 证书号
-    private String zsh;
-    // 数据来源
-    private String sjly_desc;
 
     // 宅基地取得方式
     private String zjdqdfs;
     // 宅基地取得时间
     private String zjdqdsj;
+    // 是否发证
+    private String sffz_desc;
+    // 证书号
+    private String zsh;
     // 发证单位
     private String fzdw;
+    // 数据来源
+    private String sjly_desc;
 
 }

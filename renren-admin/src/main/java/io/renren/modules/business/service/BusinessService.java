@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.renren.common.exception.ErrorCode;
 import io.renren.common.exception.RenException;
 import io.renren.common.page.PageData;
+import io.renren.modules.business.dto.HomesteadHouseDto;
 import io.renren.modules.business.excel.HomesteadHolderExcel;
 import io.renren.modules.business.excel.HomesteadMemberExcel;
 import io.renren.modules.util.StringUtils;
@@ -18,11 +19,13 @@ import org.elasticsearch.action.search.*;
 import io.renren.modules.business.dto.FarmerDTO;
 import io.renren.modules.business.dto.HomesteadDTO;
 import io.renren.modules.business.dto.HomesteadOwnerDto;
+import io.renren.modules.business.excel.HomesteadHouseExcel;
 import io.renren.modules.util.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
 import org.elasticsearch.action.search.SearchRequest;
 import org.elasticsearch.action.search.SearchResponse;
+import org.elasticsearch.action.search.SearchScrollRequest;
 import org.elasticsearch.client.RequestOptions;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.client.core.CountRequest;
@@ -45,6 +48,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -58,6 +62,7 @@ public class BusinessService {
     @Autowired
     private RestHighLevelClient client;
     private final ModelMapper modelMapper = new ModelMapper();
+
     /**
      * 从es中分页查询农户基础信息
      * rsr_dm_farmer_base_info_df_offline
@@ -110,34 +115,61 @@ public class BusinessService {
             String regionId = (String) params.get("regionId");
             this.addRegionQueryCondition(boolQueryBuilder, regionId);
 
-            // 增加按农户姓名检索条件
-            String fname = (String) params.get("fname");
-            if (StrUtil.isNotEmpty(fname)) {
-                boolQueryBuilder.must(QueryBuilders.wildcardQuery("fname.keyword", "*" + fname + "*"));
+            // 增农农户代码检索条件
+            String nhdm = (String) params.get("nhdm");
+            if (StrUtil.isNotEmpty(nhdm)) {
+                boolQueryBuilder.must(QueryBuilders.wildcardQuery("nhdm.keyword", "*" + nhdm + "*"));
             }
 
-            // 增加按身份证号检索条件
-            String idnumber = (String) params.get("idnumber");
-            if (StrUtil.isNotEmpty(idnumber)) {
-                boolQueryBuilder.must(QueryBuilders.wildcardQuery("idnumber.keyword", "*" + idnumber + "*"));
+            // 增农户主姓名检索条件
+            String hzxm = (String) params.get("hzxm");
+            if (StrUtil.isNotEmpty(hzxm)) {
+                boolQueryBuilder.must(QueryBuilders.wildcardQuery("hzxm.keyword", "*" + hzxm + "*"));
             }
 
-            // 增加按联系方式检索条件
-            String phone = (String) params.get("phone");
-            if (StrUtil.isNotEmpty(phone)) {
-                boolQueryBuilder.must(QueryBuilders.wildcardQuery("phone.keyword", "*" + phone + "*"));
+            // 增加户主证件类型检索条件
+            String hzzjlx = (String) params.get("hzzjlx");
+            if (StrUtil.isNotEmpty(hzzjlx)) {
+                boolQueryBuilder.must(QueryBuilders.termQuery("hzzjlx", hzzjlx));
             }
 
-            List<Map<String, Object>> listMap = getMapListData("rsr_app_farmer_base_info_df_offline", boolQueryBuilder, params);
+            // 增农户主证件号码检索条件
+            String hzzjhm = (String) params.get("hzzjhm");
+            if (StrUtil.isNotEmpty(hzzjhm)) {
+                boolQueryBuilder.must(QueryBuilders.wildcardQuery("hzzjhm.keyword", "*" + hzzjhm + "*"));
+            }
 
-            // 证件号码和手机号脱敏
+            // 增加是否五保户检索条件
+            String sfwbh = (String) params.get("sfwbh");
+            if (StrUtil.isNotEmpty(sfwbh)) {
+                boolQueryBuilder.must(QueryBuilders.termQuery("sfwbh", sfwbh));
+            }
+
+            // 增加是否贫困户检索条件
+            String sfpkh = (String) params.get("sfpkh");
+            if (StrUtil.isNotEmpty(sfpkh)) {
+                boolQueryBuilder.must(QueryBuilders.termQuery("sfpkh", sfpkh));
+            }
+
+            // 增加数据来源检索条件
+            String sjly = (String) params.get("sjly");
+            if (StrUtil.isNotEmpty(sjly)) {
+                boolQueryBuilder.must(QueryBuilders.termQuery("sjly", sjly));
+            }
+
+
+
+
+            List<Map<String, Object>> listMap = getMapListData("homestead_out_household_base_info_df_offline", boolQueryBuilder, params);
+
             listMap.forEach(v -> {
-                String idnumber2 = Convert.toStr(v.get("idnumber"), "");
-                v.put("idnumber", DesensitizedUtil.idCardNum(idnumber2, 6, idnumber2.length() >= 18 ? 4 : 3));
-                String phone2 = Convert.toStr(v.get("phone"), "");
-                v.put("phone", DesensitizedUtil.mobilePhone(phone2));
+                String zjhm = Convert.toStr(v.get("hzzjhm"), "");
+                if (zjhm.length() >= 18) {
+                    v.put("hzzjhm", DesensitizedUtil.idCardNum(zjhm, 6, 4));
+                } else {
+                    v.put("hzzjhm", DesensitizedUtil.idCardNum(zjhm, 6, 3));
+                }
             });
-
 
             List<FarmerDTO> list = listMap.stream()
                     .map(map -> {
@@ -148,7 +180,6 @@ public class BusinessService {
                     .collect(Collectors.toList());
 
             return list;
-
         } catch (Exception e) {
             throw new RenException(ErrorCode.ACT_MODEL_EXPORT_ERROR);
         }
@@ -395,15 +426,6 @@ public class BusinessService {
             }
 
             List<Map<String, Object>> listMap = getMapListData("homestead_out_homestead_base_info_df_offline", boolQueryBuilder, params);
-
-            // 证件号码和手机号脱敏
-//            listMap.forEach(v -> {
-//                String idnumber2 = Convert.toStr(v.get("idnumber"), "");
-//                v.put("idnumber", DesensitizedUtil.idCardNum(idnumber2, 6, idnumber2.length() >= 18 ? 4 : 3));
-//                String phone2 = Convert.toStr(v.get("phone"), "");
-//                v.put("phone", DesensitizedUtil.mobilePhone(phone2));
-//            });
-
 
             List<HomesteadDTO> list = listMap.stream()
                     .map(map -> {
@@ -787,32 +809,74 @@ public class BusinessService {
      * @return
      * @throws IOException
      */
+//    private List<Map<String, Object>> getMapListData(String index, BoolQueryBuilder boolQueryBuilder, Map<String, Object> params) throws IOException {
+//        // todo 滚动方式查询es导出 封存
+//        Integer limit = 10000;
+//        SearchRequest searchRequest = new SearchRequest(index);
+//
+//        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
+//        Scroll scroll = new Scroll(TimeValue.timeValueMinutes(2L));
+//        searchRequest.scroll(scroll);// 滚动窗口
+//
+//        searchSourceBuilder.size(limit);//表示每次查询几条数据
+//        searchSourceBuilder.query(boolQueryBuilder);
+//        searchRequest.source(searchSourceBuilder);
+//
+//        searchRequest.source(searchSourceBuilder).preference("1"); // 设置preference值，解决每次查询不同分片，相同条件返回不同数据问题
+//        log.info(index + "查询数据开始。。。执行首次搜索请求");
+//        SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
+//        String scrollId = searchResponse.getScrollId();
+//        SearchHit[] searchHits = searchResponse.getHits().getHits();
+//
+//        List<Map<String, Object>> mapList = Stream.of(searchHits)
+//                .map(SearchHit::getSourceAsMap)
+//                .collect(Collectors.toList());
+//
+//        // 处理搜索结果
+//        while (searchHits.length != 0) {
+//
+//            // 准备下一次滚动请求
+//            SearchScrollRequest scrollRequest = new SearchScrollRequest(scrollId);
+//            scrollRequest.scroll(scroll);
+//
+//            // 执行滚动请求
+//            searchResponse = client.scroll(scrollRequest, RequestOptions.DEFAULT);
+//            scrollId = searchResponse.getScrollId();
+//            SearchHit[] searchHitTmp = searchResponse.getHits().getHits();
+//
+//            List<Map<String, Object>> tmpList = Stream.of(searchHitTmp)
+//                    .map(SearchHit::getSourceAsMap)
+//                    .collect(Collectors.toList());
+//            mapList.addAll(tmpList);
+//
+//        }
+//
+//        log.info(index + "查询数据结束！！！");
+////        List<Map<String, Object>> mapList = Stream.of(searchResponse.getHits().getHits())
+////                .map(SearchHit::getSourceAsMap)
+////                .collect(Collectors.toList());
+////        List<Map<String, Object>> mapList = Stream.of(searchResponse.getHits().getHits()).map(SearchHit::getSourceAsMap).collect(Collectors.toList());
+//        return mapList;
+//    }
+
     private List<Map<String, Object>> getMapListData(String index, BoolQueryBuilder boolQueryBuilder, Map<String, Object> params) throws IOException {
 
         Integer limit = 10000;
-
         SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
         searchSourceBuilder.query(boolQueryBuilder);
-        searchSourceBuilder.size(limit); // 设置返回数量
-
+        searchSourceBuilder.from(0).size(limit); // 设置返回数量
         SearchRequest searchRequest = new SearchRequest();
-        Scroll scroll = new Scroll(TimeValue.timeValueMinutes(5));// 失效时间为5min
-        searchRequest.scroll(scroll);// 封存快照
-        SearchSourceBuilder sourceBulider = new SearchSourceBuilder();
-        sourceBulider.size(limit);//表示每次查询几条数据
-        sourceBulider.query(boolQueryBuilder);
-        searchRequest.source(sourceBulider);
 
+        searchRequest.source(searchSourceBuilder);
         searchRequest.indices(index).source(searchSourceBuilder).preference("1"); // 设置preference值，解决每次查询不同分片，相同条件返回不同数据问题
         log.info(index + "-->" + searchSourceBuilder);
-
-        log.info(index + "查询数据开始。。。");
+        log.info(index + " 查询数据开始。。。");
         SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
         log.info(index + "查询数据结束！！！");
         List<Map<String, Object>> mapList = Stream.of(searchResponse.getHits().getHits()).map(SearchHit::getSourceAsMap).collect(Collectors.toList());
+        log.info(index + "s数据封装完成！！！");
         return mapList;
     }
-
     /**
      * 查询结果并返回List<Map<String, Object>>格式
      *
@@ -848,6 +912,7 @@ public class BusinessService {
         List<Map<String, Object>> mapList = Stream.of(searchResponse.getHits().getHits()).map(SearchHit::getSourceAsMap).collect(Collectors.toList());
         return mapList;
     }
+
 
     /**
      * 查询最大日期项
@@ -1090,7 +1155,6 @@ public class BusinessService {
             if (StrUtil.isNotEmpty(sfclncjtjjzz)) {
                 boolQueryBuilder.must(QueryBuilders.termQuery("sfclncjtjjzz", sfclncjtjjzz));
             }
-
             List<Map<String, Object>> listMap = getMapListData("homestead_out_owner_base_info_df_offline", boolQueryBuilder, params);
 
             // 证件号码和手机号脱敏
@@ -1100,6 +1164,7 @@ public class BusinessService {
                 String dbrlxdh = Convert.toStr(v.get("dbrlxdh"), "");
                 v.put("dbrlxdh", DesensitizedUtil.mobilePhone(dbrlxdh));
             });
+
             List<HomesteadOwnerDto> list = listMap.stream()
                         .map(map -> {
                             HomesteadOwnerDto dto = modelMapper.map(map, HomesteadOwnerDto.class);
@@ -1109,10 +1174,89 @@ public class BusinessService {
                         .collect(Collectors.toList());
 
             return list;
-
         } catch (Exception e) {
             throw new RenException(ErrorCode.ACT_MODEL_EXPORT_ERROR);
         }
     }
 
+
+    public List<HomesteadHouseDto> exporthomesteadHouse(Map<String, Object> params, HttpServletResponse response) throws IOException {
+        BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
+
+        // 增加按地区检索条件
+        String regionId = (String) params.get("regionId");
+        this.addRegionQueryCondition(boolQueryBuilder, regionId);
+
+        // 增加宅基地代码检索条件
+        String zjddm = (String) params.get("zjddm");
+        if (StrUtil.isNotEmpty(zjddm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("zjddm.keyword", "*" + zjddm + "*"));
+        }
+
+        // 增农民房屋代码检索条件
+        String nmfwdm = (String) params.get("nmfwdm");
+        if (StrUtil.isNotEmpty(nmfwdm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("nmfwdm.keyword", "*" + nmfwdm + "*"));
+        }
+
+        // 增农不动产单元号检索条件
+        String bdcdyh = (String) params.get("bdcdyh");
+        if (StrUtil.isNotEmpty(bdcdyh)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("bdcdyh.keyword", "*" + bdcdyh + "*"));
+        }
+
+        // 增加户型检索条件
+        String hx = (String) params.get("hx");
+        if (StrUtil.isNotEmpty(hx)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("hx", hx));
+        }
+
+        // 增加户型结构检索条件
+        String hxjg = (String) params.get("hxjg");
+        if (StrUtil.isNotEmpty(hxjg)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("hxjg", hxjg));
+        }
+
+        // 增加房屋结构检索条件
+        String fwjg = (String) params.get("fwjg");
+        if (StrUtil.isNotEmpty(fwjg)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("fwjg", fwjg));
+        }
+
+        // 增加房屋用途检索条件
+        String fwyt = (String) params.get("fwyt");
+        if (StrUtil.isNotEmpty(fwyt)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("fwyt", fwyt));
+        }
+
+        // 增加房屋类型检索条件
+        String fwlx = (String) params.get("fwlx");
+        if (StrUtil.isNotEmpty(fwlx)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("fwlx", fwlx));
+        }
+
+        // 增加房屋性质检索条件
+        String fwxz = (String) params.get("fwxz");
+        if (StrUtil.isNotEmpty(fwxz)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("fwxz", fwxz));
+        }
+
+        // 增加数据来源检索条件
+        String sjly = (String) params.get("sjly");
+        if (StrUtil.isNotEmpty(sjly)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("sjly", sjly));
+        }
+
+        List<Map<String, Object>> listMap = getMapListData("homestead_out_house_base_info_df_offline", boolQueryBuilder, params);
+
+        List<HomesteadHouseDto> list = listMap.stream()
+                .map(map -> {
+                    HomesteadHouseDto dto = modelMapper.map(map, HomesteadHouseDto.class);
+                    // 可能需要额外的处理以确保类型转换正确
+                    return dto;
+                })
+                .collect(Collectors.toList());
+
+        return list;
+    }
 }

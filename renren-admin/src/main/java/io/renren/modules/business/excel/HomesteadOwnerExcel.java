@@ -17,14 +17,14 @@ public class HomesteadOwnerExcel {
     @Excel(name = "所有权人名称")
     private String suyqrmc;
 
-    @Excel(name = "所有权人性质")
-    private String suyqxz;
+    @Excel(name = "所有权性质")
+    private String suyqxz_desc;
 
     @Excel(name = "代表人姓名")
     private String dbrxm;
 
     @Excel(name = "代表人证件类型")
-    private String dbrzjlx;
+    private String dbrzjlx_desc;
 
     @Excel(name = "代表人证件号码")
     private String dbrzjhm;
@@ -39,9 +39,9 @@ public class HomesteadOwnerExcel {
     private String dbryzbm;
 
     @Excel(name = "是否成立农村集体经济组织")
-    private String sfclncjtjjzz;
+    private String sfclncjtjjzz_desc;
 
     @Excel(name = "数据来源")
-    private String sjly;
+    private String sjly_desc;
 
 }

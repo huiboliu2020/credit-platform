@@ -32,7 +32,7 @@ public class HomesteadExcel {
     @Excel(name = "证书号")
     private String zsh;
 
-    @Excel(name = "所有权人代码")
+    @Excel(name = "发证单位")
     private String fzdw;
 
     @Excel(name = "数据来源")

@@ -14,28 +14,28 @@ import lombok.Data;
 public class FarmerExcel {
     @Excel(name = "地区")
     @JsonProperty("village_name")
-    private String villageName;
+    private String village_name;
 
     @Excel(name = "地址")
     private String address;
 
     @Excel(name = "农户类型")
     @JsonProperty("type_desc")
-    private String typeDesc;
+    private String type_desc;
 
     @Excel(name = "农户姓名")
     private String fname;
 
     @Excel(name = "与户主关系")
     @JsonProperty("relationship_desc")
-    private String relationshipDesc;
+    private String relationship_desc;
 
     @Excel(name = "联系方式")
     private String phone;
 
     @Excel(name = "性别")
     @JsonProperty("sex_desc")
-    private String sexDesc;
+    private String sex_desc;
 
     @Excel(name = "身份证号")
     private String idnumber;
@@ -45,11 +45,11 @@ public class FarmerExcel {
 
     @Excel(name = "承包地确权面积（亩）")
     @JsonProperty("contracted_land_area2")
-    private String contractedLandArea2;
+    private String contracted_land_area2;
 
     @Excel(name = "宅基地使用面积（平米）")
     @JsonProperty("homestead_area1")
-    private String homesteadArea1;
+    private String homestead_area1;
 
     //    @Excel(name = "ID")
 //    private Long id;

@@ -10,15 +10,15 @@ import lombok.Data;
  */
 @Data
 public class FarmerDTO {
-    private String villageName;
+    private String village_name;
     private String address;
-    private String typeDesc;
+    private String type_desc;
     private String fname;
-    private String relationshipDesc;
+    private String relationship_desc;
     private String phone;
     private String sexDesc;
     private String idnumber;
     private String nation;
-    private String contractedLandArea2;
-    private String homesteadArea1;
+    private String contracted_land_area2;
+    private String homestead_area1;
 }

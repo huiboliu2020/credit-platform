@@ -1,8 +1,12 @@
 package io.renren.modules.business.controller;
 
+import io.renren.common.annotation.LogOperation;
 import io.renren.common.constant.Constant;
 import io.renren.common.page.PageData;
+import io.renren.common.utils.ExcelUtils;
 import io.renren.common.utils.Result;
+import io.renren.modules.business.excel.HomesteadHolderExcel;
+import io.renren.modules.business.excel.HomesteadMemberExcel;
 import io.renren.modules.business.service.BusinessService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -16,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import springfox.documentation.annotations.ApiIgnore;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Map;
 
@@ -203,5 +208,23 @@ public class BusinessController {
     @ApiOperation("农村集体经济发展指数获取最大日期")
     public Result getMaxStatTime() throws Exception {
         return new Result().ok(businessService.getMaxStatTime());
+    }
+
+    @GetMapping("homesteadMemberExport")
+    @ApiOperation("宅基地户内成员基础信息导出")
+    @LogOperation("宅基地户内成员基础信息导出")
+    public void homesteadMemberExport(@ApiIgnore @RequestParam Map<String, Object> params, HttpServletResponse response) throws Exception {
+        List<HomesteadMemberExcel> list = businessService.homesteadMemberExport(params);
+
+        ExcelUtils.exportExcel(response, "户内成员信息", list, HomesteadMemberExcel.class);
+    }
+
+    @GetMapping("homesteadHolderExport")
+    @ApiOperation("宅基地使用权人基础信息导出")
+    @LogOperation("宅基地使用权人基础信息导出")
+    public void homesteadHolderExport(@ApiIgnore @RequestParam Map<String, Object> params, HttpServletResponse response) throws Exception {
+        List<HomesteadHolderExcel> list = businessService.homesteadHolderExport(params);
+
+        ExcelUtils.exportExcel(response, "宅基地使用权人信息", list, HomesteadHolderExcel.class);
     }
 }

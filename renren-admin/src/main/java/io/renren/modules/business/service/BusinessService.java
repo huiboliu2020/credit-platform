@@ -5,23 +5,30 @@ import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.DesensitizedUtil;
 import cn.hutool.core.util.StrUtil;
 import io.renren.common.page.PageData;
+import io.renren.modules.business.excel.HomesteadHolderExcel;
+import io.renren.modules.business.excel.HomesteadMemberExcel;
 import io.renren.modules.util.StringUtils;
 import lombok.extern.slf4j.Slf4j;
-import org.elasticsearch.action.search.SearchRequest;
-import org.elasticsearch.action.search.SearchResponse;
+import org.apache.commons.beanutils.BeanUtils;
+import org.elasticsearch.action.search.*;
 import org.elasticsearch.client.RequestOptions;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.client.core.CountRequest;
 import org.elasticsearch.client.core.CountResponse;
+import org.elasticsearch.common.unit.TimeValue;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
+import org.elasticsearch.search.Scroll;
 import org.elasticsearch.search.SearchHit;
+import org.elasticsearch.search.SearchHits;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.elasticsearch.search.sort.SortOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -747,4 +754,137 @@ public class BusinessService {
         return page;
     }
 
+    public List<HomesteadMemberExcel> homesteadMemberExport(Map<String, Object> params) throws Exception {
+        List<HomesteadMemberExcel> list = new ArrayList<>();
+        BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
+
+        // 增加按地区检索条件
+        String regionId = (String) params.get("regionId");
+        this.addRegionQueryCondition(boolQueryBuilder, regionId);
+
+        // 增加农农户代码检索条件
+        String nhdm = (String) params.get("nhdm");
+        if (StrUtil.isNotEmpty(nhdm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("nhdm.keyword", "*" + nhdm + "*"));
+        }
+
+        // 增加农姓名检索条件
+        String xm = (String) params.get("xm");
+        if (StrUtil.isNotEmpty(xm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("xm.keyword", "*" + xm + "*"));
+        }
+
+        // 增加农证件号码检索条件
+        String zjhm = (String) params.get("zjhm");
+        if (StrUtil.isNotEmpty(zjhm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("zjhm.keyword", "*" + zjhm + "*"));
+        }
+
+        // 增加是否本集体经济组织成员检索条件
+        String sfbjtjjzzcy = (String) params.get("sfbjtjjzzcy");
+        if (StrUtil.isNotEmpty(sfbjtjjzzcy)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("sfbjtjjzzcy", sfbjtjjzzcy));
+        }
+
+        log.info("开始");
+        List<Map<String, Object>> mapList = this.getMapListByScroll("homestead_out_household_mem_base_info_df_offline", boolQueryBuilder, params);
+        mapList.forEach(item->{
+            HomesteadMemberExcel excel = new HomesteadMemberExcel();
+            try {
+                // 证件号码和手机号脱敏
+                String zjhm2 = Convert.toStr(item.get("zjhm"), "");
+                item.put("zjhm", DesensitizedUtil.idCardNum(zjhm2, 6, zjhm2.length() >= 18 ? 4 : 3));
+                String lxdh = Convert.toStr(item.get("lxdh"), "");
+                item.put("lxdh", DesensitizedUtil.mobilePhone(lxdh));
+                BeanUtils.populate(excel,item);
+                list.add(excel);
+            } catch (Exception illegalAccessException) {
+                log.error("map转换异常");
+            }
+        });
+        log.info("结束");
+        return list;
+    }
+
+    public List<HomesteadHolderExcel> homesteadHolderExport(Map<String, Object> params) throws Exception {
+        List<HomesteadHolderExcel> list = new ArrayList<>();
+        BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
+
+        // 增加按地区检索条件
+        String regionId = (String) params.get("regionId");
+        this.addRegionQueryCondition(boolQueryBuilder, regionId);
+
+        // 增加使用权人代码检索条件
+        String shyqrdm = (String) params.get("shyqrdm");
+        if (StrUtil.isNotEmpty(shyqrdm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("shyqrdm.keyword", "*" + shyqrdm + "*"));
+        }
+
+        // 增加宅基地代码检索条件
+        String zjddm = (String) params.get("zjddm");
+        if (StrUtil.isNotEmpty(zjddm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("zjddm.keyword", "*" + zjddm + "*"));
+        }
+
+        // 增加农民房屋代码检索条件
+        String nmfwdm = (String) params.get("nmfwdm");
+        if (StrUtil.isNotEmpty(nmfwdm)) {
+            boolQueryBuilder.must(QueryBuilders.wildcardQuery("nmfwdm.keyword", "*" + nmfwdm + "*"));
+        }
+
+        // 增加证件类型检索条件
+        String shyqrdbzjlx = (String) params.get("shyqrdbzjlx");
+        if (StrUtil.isNotEmpty(shyqrdbzjlx)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("shyqrdbzjlx", shyqrdbzjlx));
+        }
+
+        // 增加权利人类型检索条件
+        String qlrlx = (String) params.get("qlrlx");
+        if (StrUtil.isNotEmpty(qlrlx)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("qlrlx", qlrlx));
+        }
+
+        List<Map<String, Object>> mapList = this.getMapListByScroll("homestead_out_user_base_info_df_offline", boolQueryBuilder, params);
+        mapList.stream().forEach(item->{
+            try {
+                HomesteadHolderExcel excel = HomesteadHolderExcel.class.newInstance();
+                // 证件号码脱敏
+                String shyqrdbzjhm = Convert.toStr(item.get("shyqrdbzjhm"), "");
+                item.put("shyqrdbzjhm", DesensitizedUtil.idCardNum(shyqrdbzjhm, 6, shyqrdbzjhm.length() >= 18 ? 4 : 3));
+                BeanUtils.populate(excel,item);
+                list.add(excel);
+            } catch (Exception illegalAccessException) {
+                log.error("map转换异常");
+            }
+        });
+        return list;
+    }
+
+    private List<Map<String, Object>> getMapListByScroll(String index, BoolQueryBuilder boolQueryBuilder, Map<String, Object> params) throws Exception {
+        Integer limit = 10000;
+        List<Map<String, Object>> listResult = new ArrayList<>();
+        SearchSourceBuilder searchSourceBuilder = new SearchSourceBuilder();
+        searchSourceBuilder.query(boolQueryBuilder);
+        if (StringUtils.isNotEmpty(params.get("orderField")) && StringUtils.isNotEmpty(params.get("order"))) {
+            String order = params.get("order").toString();
+            // 评级按照总分值排序
+            if("village_total_score_level_desc".equals((String) params.get("orderField"))){
+                params.put("orderField","village_total_score");
+            }
+            searchSourceBuilder.sort((String) params.get("orderField"), "desc".equals(order) ? SortOrder.DESC : SortOrder.ASC);
+        }
+        int page = Convert.toInt(params.get("page"), 1);
+        int size = Convert.toInt(params.get("limit"), 10000);
+        searchSourceBuilder.from((page - 1) * size).size(size);
+
+        SearchRequest searchRequest = new SearchRequest();
+        searchRequest.indices(index).source(searchSourceBuilder).preference("1"); // 设置preference值，解决每次查询不同分片，相同条件返回不同数据问题
+        log.info(index + "-->" + searchSourceBuilder);
+
+        log.info(index + "查询数据开始。。。");
+        SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
+        log.info(index + "查询数据结束！！！");
+        List<Map<String, Object>> mapList = Stream.of(searchResponse.getHits().getHits()).map(SearchHit::getSourceAsMap).collect(Collectors.toList());
+        return mapList;
+    }
 }

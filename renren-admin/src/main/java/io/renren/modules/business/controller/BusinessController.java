@@ -1,8 +1,12 @@
 package io.renren.modules.business.controller;
 
+import io.renren.common.annotation.LogOperation;
 import io.renren.common.constant.Constant;
 import io.renren.common.page.PageData;
+import io.renren.common.utils.ExcelUtils;
 import io.renren.common.utils.Result;
+import io.renren.modules.business.dto.HomesteadOwnerDto;
+import io.renren.modules.business.excel.HomesteadOwnerExcel;
 import io.renren.modules.business.service.BusinessService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -10,12 +14,10 @@ import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import springfox.documentation.annotations.ApiIgnore;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Map;
 
@@ -170,6 +172,17 @@ public class BusinessController {
         PageData<Map<String, Object>> page = businessService.homesteadOwnerPage(params);
         return new Result<PageData<Map<String, Object>>>().ok(page);
     }
+
+    @GetMapping("exportHomesteadOwner")
+    @ApiOperation("导出宅基地所有权人基础信息")
+    @LogOperation("导出宅基地所有权人基础信息")
+    public void exportHomesteadOwner(@ApiIgnore @RequestParam Map<String, Object> params,@ApiIgnore HttpServletResponse response) throws Exception {
+        List<HomesteadOwnerDto> list = businessService.exportHomesteadOwner(params, response);
+
+        ExcelUtils.exportExcelToTarget(response, "宅基地所有权人基础信息", list, HomesteadOwnerExcel.class);
+
+    }
+
 
     @GetMapping("homesteadHolderPage")
     @ApiOperation("宅基地使用权人基础信息分页")

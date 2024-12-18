@@ -9,6 +9,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.renren.common.exception.ErrorCode;
 import io.renren.common.exception.RenException;
 import io.renren.common.page.PageData;
+import io.renren.modules.business.dto.FarmerDTO;
+import io.renren.modules.business.dto.HomesteadDTO;
 import io.renren.modules.business.dto.HomesteadOwnerDto;
 import io.renren.modules.util.StringUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -92,7 +94,58 @@ public class BusinessService {
 
         return page;
     }
+    public List<FarmerDTO> exportFarmer(Map<String, Object> params, HttpServletResponse response) {
+        try {
 
+            BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
+
+            // 增加按地区检索条件
+            String regionId = (String) params.get("regionId");
+            this.addRegionQueryCondition(boolQueryBuilder, regionId);
+
+            // 增加按农户姓名检索条件
+            String fname = (String) params.get("fname");
+            if (StrUtil.isNotEmpty(fname)) {
+                boolQueryBuilder.must(QueryBuilders.wildcardQuery("fname.keyword", "*" + fname + "*"));
+            }
+
+            // 增加按身份证号检索条件
+            String idnumber = (String) params.get("idnumber");
+            if (StrUtil.isNotEmpty(idnumber)) {
+                boolQueryBuilder.must(QueryBuilders.wildcardQuery("idnumber.keyword", "*" + idnumber + "*"));
+            }
+
+            // 增加按联系方式检索条件
+            String phone = (String) params.get("phone");
+            if (StrUtil.isNotEmpty(phone)) {
+                boolQueryBuilder.must(QueryBuilders.wildcardQuery("phone.keyword", "*" + phone + "*"));
+            }
+
+            List<Map<String, Object>> listMap = getMapListData("rsr_app_farmer_base_info_df_offline", boolQueryBuilder, params);
+
+            // 证件号码和手机号脱敏
+            listMap.forEach(v -> {
+                String idnumber2 = Convert.toStr(v.get("idnumber"), "");
+                v.put("idnumber", DesensitizedUtil.idCardNum(idnumber2, 6, idnumber2.length() >= 18 ? 4 : 3));
+                String phone2 = Convert.toStr(v.get("phone"), "");
+                v.put("phone", DesensitizedUtil.mobilePhone(phone2));
+            });
+
+
+            List<FarmerDTO> list = listMap.stream()
+                    .map(map -> {
+                        FarmerDTO dto = modelMapper.map(map, FarmerDTO.class);
+                        // 可能需要额外的处理以确保类型转换正确
+                        return dto;
+                    })
+                    .collect(Collectors.toList());
+
+            return list;
+
+        } catch (Exception e) {
+            throw new RenException(ErrorCode.ACT_MODEL_EXPORT_ERROR);
+        }
+    }
     /**
      * 从es中分页查询资产基础信息
      * rsr_dm_asset_base_info_df_offline
@@ -295,6 +348,70 @@ public class BusinessService {
         return getMapPageData("homestead_out_homestead_base_info_df_offline", boolQueryBuilder, params);
     }
 
+    public List<HomesteadDTO> exportHomestead(Map<String, Object> params, HttpServletResponse response) {
+        try {
+
+            BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
+
+            // 增加按地区检索条件
+            String regionId = (String) params.get("regionId");
+            this.addRegionQueryCondition(boolQueryBuilder, regionId);
+
+            // 增加宅基地代码检索条件
+            String zjddm = (String) params.get("zjddm");
+            if (StrUtil.isNotEmpty(zjddm)) {
+                boolQueryBuilder.must(QueryBuilders.wildcardQuery("zjddm.keyword", "*" + zjddm + "*"));
+            }
+
+            // 增加是否超占检索条件
+            String sfcz = (String) params.get("sfcz");
+            if (StrUtil.isNotEmpty(sfcz)) {
+                boolQueryBuilder.must(QueryBuilders.termQuery("sfcz", sfcz));
+            }
+
+            // 增加宅基地取得方式检索条件
+            String zjdqdfs = (String) params.get("zjdqdfs");
+            if (StrUtil.isNotEmpty(zjdqdfs)) {
+                boolQueryBuilder.must(QueryBuilders.termQuery("zjdqdfs", zjdqdfs));
+            }
+
+            // 增加是否发证检索条件
+            String sffz = (String) params.get("sffz");
+            if (StrUtil.isNotEmpty(sffz)) {
+                boolQueryBuilder.must(QueryBuilders.termQuery("sffz", sffz));
+            }
+
+            // 增加数据来源检索条件
+            String sjly = (String) params.get("sjly");
+            if (StrUtil.isNotEmpty(sjly)) {
+                boolQueryBuilder.must(QueryBuilders.termQuery("sjly", sjly));
+            }
+
+            List<Map<String, Object>> listMap = getMapListData("homestead_out_homestead_base_info_df_offline", boolQueryBuilder, params);
+
+            // 证件号码和手机号脱敏
+//            listMap.forEach(v -> {
+//                String idnumber2 = Convert.toStr(v.get("idnumber"), "");
+//                v.put("idnumber", DesensitizedUtil.idCardNum(idnumber2, 6, idnumber2.length() >= 18 ? 4 : 3));
+//                String phone2 = Convert.toStr(v.get("phone"), "");
+//                v.put("phone", DesensitizedUtil.mobilePhone(phone2));
+//            });
+
+
+            List<HomesteadDTO> list = listMap.stream()
+                    .map(map -> {
+                        HomesteadDTO dto = modelMapper.map(map, HomesteadDTO.class);
+                        // 可能需要额外的处理以确保类型转换正确
+                        return dto;
+                    })
+                    .collect(Collectors.toList());
+
+            return list;
+
+        } catch (Exception e) {
+            throw new RenException(ErrorCode.ACT_MODEL_EXPORT_ERROR);
+        }
+    }
     /**
      * 从es中分页查询宅基地房屋基础信息
      * homestead_out_house_base_info_df_offline

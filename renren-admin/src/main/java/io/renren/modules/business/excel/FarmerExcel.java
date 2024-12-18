@@ -34,7 +34,7 @@ public class FarmerExcel {
     @Excel(name = "通讯地址")
     private String txdz;
 
-    @Excel(name = "通讯地址")
+    @Excel(name = "户内成员数量")
     private String hncysl;
 
     @Excel(name = "是否五保户")
@@ -44,6 +44,6 @@ public class FarmerExcel {
     private String sfpkh_desc;
 
     @Excel(name = "数据来源")
-    private String sjly;
+    private String sjly_desc;
 
 }

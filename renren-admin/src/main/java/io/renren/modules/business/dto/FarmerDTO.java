@@ -15,7 +15,6 @@ public class FarmerDTO implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private String ysdm;
-
     private String suyqrdm;
     private String nhdm;
 
@@ -33,6 +32,6 @@ public class FarmerDTO implements Serializable {
 
     private String sfpkh_desc;
 
-    private String sjly;
+    private String sjly_desc;
 
 }

@@ -5,11 +5,8 @@ import io.renren.common.constant.Constant;
 import io.renren.common.page.PageData;
 import io.renren.common.utils.ExcelUtils;
 import io.renren.common.utils.Result;
-import io.renren.modules.business.dto.HomesteadHouseDto;
+import io.renren.modules.business.dto.*;
 import io.renren.modules.business.excel.*;
-import io.renren.modules.business.dto.FarmerDTO;
-import io.renren.modules.business.dto.HomesteadDTO;
-import io.renren.modules.business.dto.HomesteadOwnerDto;
 import io.renren.modules.business.service.BusinessService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
@@ -53,11 +50,11 @@ public class BusinessController {
         return new Result<PageData<Map<String, Object>>>().ok(page);
     }
 
-    @GetMapping("exportFarmer")
-    public void exportFarmer(@ApiIgnore @RequestParam Map<String, Object> params,@ApiIgnore HttpServletResponse response) throws Exception {
-        List<FarmerDTO> list = businessService.exportFarmer(params, response);
+    @GetMapping("farmerExport")
+    public void farmerExport(@ApiIgnore @RequestParam Map<String, Object> params,@ApiIgnore HttpServletResponse response) throws Exception {
+        List<FarmerDTO> list = businessService.farmerExport(params, response);
 
-        ExcelUtils.exportExcelToTarget(response, "农户信息", list, FarmerExcel.class);
+        ExcelUtils.exportExcelToTarget(response, "农户基础数据", list, FarmerExcel.class);
     }
 
     @GetMapping("assetPage")
@@ -201,6 +198,13 @@ public class BusinessController {
     public Result<PageData<Map<String, Object>>> homesteadFarmerPage(@ApiIgnore @RequestParam Map<String, Object> params) throws Exception {
         PageData<Map<String, Object>> page = businessService.homesteadFarmerPage(params);
         return new Result<PageData<Map<String, Object>>>().ok(page);
+    }
+
+    @GetMapping("homesteadFarmerExport")
+    public void homesteadFarmerExport(@ApiIgnore @RequestParam Map<String, Object> params,@ApiIgnore HttpServletResponse response) throws Exception {
+        List<HomesteadFarmerDTO> list = businessService.homesteadFarmerExport(params, response);
+
+        ExcelUtils.exportExcelToTarget(response, "农户信息", list, HomesteadFarmerExcel.class);
     }
 
     @GetMapping("homesteadMemberPage")

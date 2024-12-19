@@ -4,38 +4,24 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.convert.Convert;
 import cn.hutool.core.util.DesensitizedUtil;
 import cn.hutool.core.util.StrUtil;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.renren.common.exception.ErrorCode;
 import io.renren.common.exception.RenException;
 import io.renren.common.page.PageData;
-import io.renren.modules.business.dto.HomesteadHouseDto;
+import io.renren.modules.business.dto.*;
 import io.renren.modules.business.excel.HomesteadHolderExcel;
 import io.renren.modules.business.excel.HomesteadMemberExcel;
 import io.renren.modules.util.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.beanutils.BeanUtils;
-import org.elasticsearch.action.search.*;
-import io.renren.modules.business.dto.FarmerDTO;
-import io.renren.modules.business.dto.HomesteadDTO;
-import io.renren.modules.business.dto.HomesteadOwnerDto;
-import io.renren.modules.business.excel.HomesteadHouseExcel;
-import io.renren.modules.util.StringUtils;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.IOUtils;
 import org.elasticsearch.action.search.SearchRequest;
 import org.elasticsearch.action.search.SearchResponse;
-import org.elasticsearch.action.search.SearchScrollRequest;
 import org.elasticsearch.client.RequestOptions;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.client.core.CountRequest;
 import org.elasticsearch.client.core.CountResponse;
-import org.elasticsearch.common.unit.TimeValue;
 import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
-import org.elasticsearch.search.Scroll;
 import org.elasticsearch.search.SearchHit;
-import org.elasticsearch.search.SearchHits;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
 import org.elasticsearch.search.sort.SortOrder;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,12 +29,10 @@ import org.springframework.stereotype.Service;
 import org.modelmapper.ModelMapper;
 
 import javax.servlet.http.HttpServletResponse;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -106,7 +90,58 @@ public class BusinessService {
 
         return page;
     }
-    public List<FarmerDTO> exportFarmer(Map<String, Object> params, HttpServletResponse response) {
+
+    public List<FarmerDTO> farmerExport(Map<String, Object> params, HttpServletResponse response) {
+        try {
+
+            BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
+            // 增加按地区检索条件
+            String regionId = (String) params.get("regionId");
+            this.addRegionQueryCondition(boolQueryBuilder, regionId);
+
+            // 增加按农户姓名检索条件
+            String fname = (String) params.get("fname");
+            if (StrUtil.isNotEmpty(fname)) {
+                boolQueryBuilder.must(QueryBuilders.wildcardQuery("fname.keyword", "*" + fname + "*"));
+            }
+
+            // 增加按身份证号检索条件
+            String idnumber = (String) params.get("idnumber");
+            if (StrUtil.isNotEmpty(idnumber)) {
+                boolQueryBuilder.must(QueryBuilders.wildcardQuery("idnumber.keyword", "*" + idnumber + "*"));
+            }
+
+            // 增加按联系方式检索条件
+            String phone = (String) params.get("phone");
+            if (StrUtil.isNotEmpty(phone)) {
+                boolQueryBuilder.must(QueryBuilders.wildcardQuery("phone.keyword", "*" + phone + "*"));
+            }
+            List<Map<String, Object>> listMap = getMapListData("rsr_app_farmer_base_info_df_offline", boolQueryBuilder, params);
+
+            // 证件号码和手机号脱敏
+            listMap.forEach(v -> {
+                String idnumber2 = Convert.toStr(v.get("idnumber"), "");
+                v.put("idnumber", DesensitizedUtil.idCardNum(idnumber2, 6, idnumber2.length() >= 18 ? 4 : 3));
+                String phone2 = Convert.toStr(v.get("phone"), "");
+                v.put("phone", DesensitizedUtil.mobilePhone(phone2));
+            });
+
+            List<FarmerDTO> list = listMap.stream()
+                    .map(map -> {
+                        FarmerDTO dto = modelMapper.map(map, FarmerDTO.class);
+                        // 可能需要额外的处理以确保类型转换正确
+                        return dto;
+                    })
+                    .collect(Collectors.toList());
+
+            return list;
+        } catch (Exception e) {
+            throw new RenException(ErrorCode.ACT_MODEL_EXPORT_ERROR);
+        }
+    }
+
+
+    public List<HomesteadFarmerDTO> homesteadFarmerExport(Map<String, Object> params, HttpServletResponse response) {
         try {
 
             BoolQueryBuilder boolQueryBuilder = QueryBuilders.boolQuery();
@@ -171,9 +206,9 @@ public class BusinessService {
                 }
             });
 
-            List<FarmerDTO> list = listMap.stream()
+            List<HomesteadFarmerDTO> list = listMap.stream()
                     .map(map -> {
-                        FarmerDTO dto = modelMapper.map(map, FarmerDTO.class);
+                        HomesteadFarmerDTO dto = modelMapper.map(map, HomesteadFarmerDTO.class);
                         // 可能需要额外的处理以确保类型转换正确
                         return dto;
                     })

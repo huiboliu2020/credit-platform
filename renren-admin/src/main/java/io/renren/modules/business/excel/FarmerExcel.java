@@ -13,37 +13,37 @@ import lombok.Data;
 @Data
 public class FarmerExcel {
 
-    @Excel(name = "要素代码")
-    private String ysdm;
+    @Excel(name = "地区")
+    private String village_name;
 
-    @Excel(name = "所有权人代码")
-    private String suyqrdm;
+    @Excel(name = "地址")
+    private String address;
 
-    @Excel(name = "农户代码")
-    private String nhdm;
+    @Excel(name = "农户类型")
+    private String type_desc;
 
-    @Excel(name = "户主姓名")
-    private String hzxm;
+    @Excel(name = "农户姓名")
+    private String fname;
 
-    @Excel(name = "户主证件类型")
-    private String hzzjlx_desc;
+    @Excel(name = "与户主关系")
+    private String relationship_desc;
 
-    @Excel(name = "户主证件号码")
-    private String hzzjhm;
+    @Excel(name = "联系方式")
+    private String phone;
 
-    @Excel(name = "通讯地址")
-    private String txdz;
+    @Excel(name = "性别")
+    private String sex_desc;
 
-    @Excel(name = "户内成员数量")
-    private String hncysl;
+    @Excel(name = "身份证号")
+    private String idnumber;
 
-    @Excel(name = "是否五保户")
-    private String sfwbh_desc;
+    @Excel(name = "民族")
+    private String nation;
 
-    @Excel(name = "是否贫困户")
-    private String sfpkh_desc;
+    @Excel(name = "承包地确权面积（亩）")
+    private String contracted_land_area2;
 
-    @Excel(name = "数据来源")
-    private String sjly_desc;
+    @Excel(name = "宅基地使用面积（平米）")
+    private String homestead_area1;
 
 }

@@ -3,9 +3,9 @@ spring:
     druid:
       #MySQL
       driver-class-name: com.mysql.cj.jdbc.Driver
-      url: jdbc:mysql://103.89.185.87:3306/credit_platform?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
-      username: root
-      password: pingpu@123
+      url: jdbc:mysql://172.16.0.17:3306/credit_platform?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+      username: credit
+      password: 67pBHia7gbE
       initial-size: 10
       max-active: 100
       min-idle: 10
@@ -34,9 +34,9 @@ spring:
             multi-statement-allow: true
   redis:
     database: 15
-    host: 103.89.185.87
-    port: 6379
-    password: pingpu@123   # 密码（默认为空）
+    host: 172.16.0.17
+    port: 6300
+    password: WaXcGkkktXc   # 密码（默认为空）
     timeout: 6000ms  # 连接超时时长（毫秒）
     jedis:
       pool:
@@ -48,10 +48,16 @@ spring:
 #es配置文件
 es:
   config:
-    nodes: es1.xzd.com:9200
+    nodes: 103.89.185.173:9200
     username: bank
     password: vMuytYOBoiM
 ##用户中心接口地址测试环境
 userAddress: http://103.89.185.183:9999
 #userFlag 为true走用户中心 false走本地数据库
-userFlag: true
+userFlag: false
+
+#  农村信用大数据 演示环境 数据库连接
+#  172.16.0.17:3306  用户名：credit  密码：67pBHia7gbE
+#  redis 172.16.0.17:6300    密码：WaXcGkkktXc
+#  访问地址 https://ncxyys.szxcdn.com  IP访问为：http://103.89.185.84:5010
+#  api地址： https://ncxyysapi.szxcdn.com  IP访问为：http://103.89.185.169:5011

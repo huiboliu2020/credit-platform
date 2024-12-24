@@ -48,16 +48,10 @@ spring:
 #es配置文件
 es:
   config:
-    nodes: 103.89.185.173:9200
+    nodes: es1.xzd.com:9200
     username: bank
     password: vMuytYOBoiM
 ##用户中心接口地址测试环境
 userAddress: http://103.89.185.183:9999
 #userFlag 为true走用户中心 false走本地数据库
 userFlag: false
-
-#  农村信用大数据 演示环境 数据库连接
-#  172.16.0.17:3306  用户名：credit  密码：67pBHia7gbE
-#  redis 172.16.0.17:6300    密码：WaXcGkkktXc
-#  访问地址 https://ncxyys.szxcdn.com  IP访问为：http://103.89.185.84:5010
-#  api地址： https://ncxyysapi.szxcdn.com  IP访问为：http://103.89.185.169:5011

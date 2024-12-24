@@ -54,4 +54,4 @@ es:
 ##用户中心接口地址测试环境
 userAddress: http://103.89.185.183:9999
 #userFlag 为true走用户中心 false走本地数据库
-userFlag: false
+userFlag: true

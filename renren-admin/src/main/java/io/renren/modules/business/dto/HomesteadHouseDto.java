@@ -28,5 +28,6 @@ public class HomesteadHouseDto implements Serializable {
     private String fwlx_desc;
     private String fwxz_desc;
     private String sjly_desc;
-
+    // 数据校验结果
+    private String sjjyjg;
 }

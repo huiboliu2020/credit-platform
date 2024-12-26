@@ -44,4 +44,7 @@ public class HomesteadOwnerExcel {
     @Excel(name = "数据来源")
     private String sjly_desc;
 
+    @Excel(name = "数据校验结果")
+    private String sjjyjg;
+
 }

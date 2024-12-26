@@ -3,9 +3,12 @@ spring:
     druid:
       #MySQL
       driver-class-name: com.mysql.cj.jdbc.Driver
-      url: jdbc:mysql://172.16.0.17:3306/credit_platform?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
-      username: credit
-      password: 67pBHia7gbE
+#      url: jdbc:mysql://172.16.0.17:3306/credit_platform?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+#      username: credit
+#      password: 67pBHia7gbE
+      url: jdbc:mysql://103.89.185.87:3306/credit_platform?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+      username: root
+      password: pingpu@123
       initial-size: 10
       max-active: 100
       min-idle: 10
@@ -48,13 +51,14 @@ spring:
 #es配置文件
 es:
   config:
-    nodes: es1.xzd.com:9200
+#    nodes: es1.xzd.com:9200
+    nodes: 103.89.185.173:9200
     username: bank
     password: vMuytYOBoiM
 ##用户中心接口地址测试环境
-#userAddress: http://103.89.185.183:9999
+userAddress: http://103.89.185.183:9999
 #userAddress: http://192.168.113.152:9999
 #userAddress: http://172.16.0.18:9999
-userAddress: http://www.xinnongyun.com:9999
+#userAddress: http://www.xinnongyun.com:9999
 #userFlag 为true走用户中心 false走本地数据库
-userFlag: true
+userFlag: false

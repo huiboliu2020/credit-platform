@@ -21,7 +21,7 @@ public class HomesteadExcel {
     private String czmj;
 
     @Excel(name = "宅基地取得方式")
-    private String zjdqdfs;
+    private String zjdqdfs_desc;
 
     @Excel(name = "宅基地取得时间")
     private String zjdqdsj;
@@ -37,4 +37,7 @@ public class HomesteadExcel {
 
     @Excel(name = "数据来源")
     private String sjly_desc;
+
+    @Excel(name = "数据校验结果")
+    private String sjjyjg;
 }

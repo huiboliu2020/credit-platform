@@ -22,5 +22,6 @@ public class FarmerDTO implements Serializable {
     private String nation;
     private String contracted_land_area2;
     private String homestead_area1;
-
+    // 数据校验结果
+    private String sjjyjg;
 }

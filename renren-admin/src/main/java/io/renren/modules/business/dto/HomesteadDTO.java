@@ -19,7 +19,7 @@ public class HomesteadDTO implements Serializable {
     private String czmj;
 
     // 宅基地取得方式
-    private String zjdqdfs;
+    private String zjdqdfs_desc;
     // 宅基地取得时间
     private String zjdqdsj;
     // 是否发证
@@ -30,5 +30,8 @@ public class HomesteadDTO implements Serializable {
     private String fzdw;
     // 数据来源
     private String sjly_desc;
+
+    // 数据校验结果
+    private String sjjyjg;
 
 }

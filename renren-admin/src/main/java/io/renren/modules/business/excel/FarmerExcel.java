@@ -46,4 +46,6 @@ public class FarmerExcel {
     @Excel(name = "宅基地使用面积（平米）")
     private String homestead_area1;
 
+    @Excel(name = "数据校验结果")
+    private String sjjyjg;
 }

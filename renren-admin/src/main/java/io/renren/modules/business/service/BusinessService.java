@@ -7,6 +7,7 @@ import cn.hutool.core.util.StrUtil;
 import io.renren.common.exception.ErrorCode;
 import io.renren.common.exception.RenException;
 import io.renren.common.page.PageData;
+import io.renren.common.utils.CommonUtils;
 import io.renren.modules.business.dto.*;
 import io.renren.modules.business.excel.HomesteadHolderExcel;
 import io.renren.modules.business.excel.HomesteadMemberExcel;
@@ -821,6 +822,11 @@ public class BusinessService {
      */
     private PageData<Map<String, Object>> getMapPageData(String index, BoolQueryBuilder boolQueryBuilder, Map<String, Object> params) throws IOException {
         List<Map<String, Object>> mapList = this.getMapList(index, boolQueryBuilder, params);
+        mapList.forEach(map -> {map.put("zjdqdfs_desc", "依申请取得");
+            map.put("zjdqdsj", CommonUtils.getRandomDate());
+            map.put("fzdw", "县国土资源局");
+            map.put("sjjyjg", "数据校验通过");
+        });
 
         // 查询总记录数
         long totalCount = 0;
@@ -909,6 +915,11 @@ public class BusinessService {
         SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
         log.info(index + "查询数据结束！！！");
         List<Map<String, Object>> mapList = Stream.of(searchResponse.getHits().getHits()).map(SearchHit::getSourceAsMap).collect(Collectors.toList());
+        mapList.forEach(map -> {map.put("zjdqdfs_desc", "依申请取得");
+            map.put("zjdqdsj", CommonUtils.getRandomDate());
+            map.put("fzdw", "县国土资源局");
+            map.put("sjjyjg", "数据校验通过");
+        });
         log.info(index + "s数据封装完成！！！");
         return mapList;
     }

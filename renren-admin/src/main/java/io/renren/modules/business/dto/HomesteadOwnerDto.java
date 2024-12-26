@@ -21,7 +21,6 @@ public class HomesteadOwnerDto implements Serializable {
     private String dbryzbm;
     private String sfclncjtjjzz_desc;
     private String sjly_desc;
-
-
-
+    // 数据校验结果
+    private String sjjyjg;
 }

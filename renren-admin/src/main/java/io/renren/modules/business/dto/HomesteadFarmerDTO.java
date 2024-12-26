@@ -32,4 +32,6 @@ public class HomesteadFarmerDTO implements Serializable {
 
     private String sjly_desc;
 
+    // 数据校验结果
+    private String sjjyjg;
 }

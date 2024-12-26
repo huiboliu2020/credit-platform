@@ -125,38 +125,10 @@ public class BusinessController {
         return new Result<PageData<Map<String, Object>>>().ok(page);
     }
 
-    @GetMapping("homesteadExport")
+    @GetMapping("exportHomestead")
     @ApiOperation("宅基地基础信息导出")
     @LogOperation("宅基地基础信息导出")
-    @ApiImplicitParams({
-            @ApiImplicitParam(name = Constant.ORDER_FIELD, value = "排序字段", paramType = "query", dataType = "String"),
-            @ApiImplicitParam(name = Constant.ORDER, value = "排序方式，可选值(asc、desc)", paramType = "query", dataType = "String")
-    })
-//    @RequiresPermissions("homestead:homestead:export")
-    public void homesteadExport(@ApiIgnore @RequestParam Map<String, Object> params, HttpServletResponse response) throws Exception {
-        params.put("page",1);
-        params.put("limit",200);
-        PageData<Map<String, Object>> page = businessService.homesteadPage(params);
-        List<HomesteadDTO> homesteadDTOList = new ArrayList<>();
-        List<Map<String, Object>> list = page.getList();
-        for (Map<String, Object> map : list) {
-            HomesteadDTO dto = new HomesteadDTO();
-            dto.setZjddm(map.get("zjddm").toString());
-            dto.setZjdpzmj(map.get("zjdpzmj").toString());
-            dto.setSfcz_desc(map.get("sfcz_desc").toString());
-            dto.setCzmj(map.get("czmj").toString());
-            dto.setZjdqdfs(map.get("zjdqdfs").toString());
-            dto.setZjdqdsj(map.get("zjdqdsj").toString());
-            dto.setSffz_desc(map.get("sffz_desc").toString());
-            dto.setZsh(map.get("zsh").toString());
-            dto.setFzdw(map.get("fzdw").toString());
-            homesteadDTOList.add(dto);
-        }
-        ExcelUtils.exportExcelToTarget(response, null, homesteadDTOList, FarmerExcel.class);
-    }
-
-
-    @GetMapping("exportHomestead")
+    //    @RequiresPermissions("homestead:homestead:export")
     public void exportHomestead(@ApiIgnore @RequestParam Map<String, Object> params,@ApiIgnore HttpServletResponse response) throws Exception {
         List<HomesteadDTO> list = businessService.exportHomestead(params, response);
 

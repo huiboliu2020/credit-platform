@@ -29,4 +29,7 @@ public class HomesteadHolderExcel {
     private String sfbncjtjjzzcy_desc;
     @Excel(name = "户口类型")
     private String hklx_desc;
+
+    @Excel(name = "数据校验结果")
+    private String sjjyjg;
 }

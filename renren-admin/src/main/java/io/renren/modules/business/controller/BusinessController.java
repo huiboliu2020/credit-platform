@@ -1,5 +1,7 @@
 package io.renren.modules.business.controller;
 
+import cn.afterturn.easypoi.excel.annotation.Excel;
+import cn.afterturn.easypoi.util.PoiPublicUtil;
 import io.renren.common.annotation.LogOperation;
 import io.renren.common.constant.Constant;
 import io.renren.common.page.PageData;
@@ -12,12 +14,16 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import springfox.documentation.annotations.ApiIgnore;
 
+import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletResponse;
+import java.lang.reflect.Field;
+import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -212,7 +218,11 @@ public class BusinessController {
     @LogOperation("导出宅基地所有权人基础信息")
     public void exportHomesteadOwner(@ApiIgnore @RequestParam Map<String, Object> params,@ApiIgnore HttpServletResponse response) throws Exception {
         List<HomesteadOwnerDto> list = businessService.exportHomesteadOwner(params, response);
-        ExcelUtils.exportExcelToTarget(response, "宅基地所有权人基础信息", list, HomesteadOwnerExcel.class);
+        if(params.get("exportStyle").toString().equals("excel")) {
+            ExcelUtils.exportExcelToTarget(response, "宅基地所有权人基础信息", list, HomesteadOwnerExcel.class);
+        }else{
+            ExcelUtils.exportTxt(response, "宅基地所有权人基础信息", list, HomesteadOwnerExcel.class);
+        }
     }
 
 
@@ -256,7 +266,12 @@ public class BusinessController {
     public void homesteadMemberExport(@ApiIgnore @RequestParam Map<String, Object> params, HttpServletResponse response) throws Exception {
         List<HomesteadMemberExcel> list = businessService.homesteadMemberExport(params);
 
-        ExcelUtils.exportExcel(response, "户内成员信息", list, HomesteadMemberExcel.class);
+        if(params.get("exportStyle").toString().equals("excel")) {
+            ExcelUtils.exportExcel(response, "户内成员信息", list, HomesteadMemberExcel.class);
+        }else{
+            ExcelUtils.exportTxt(response, "户内成员信息", list, HomesteadMemberExcel.class);
+        }
+
     }
 
     @GetMapping("homesteadHolderExport")
@@ -265,6 +280,10 @@ public class BusinessController {
     public void homesteadHolderExport(@ApiIgnore @RequestParam Map<String, Object> params, HttpServletResponse response) throws Exception {
         List<HomesteadHolderExcel> list = businessService.homesteadHolderExport(params);
 
-        ExcelUtils.exportExcel(response, "宅基地使用权人信息", list, HomesteadHolderExcel.class);
+        if(params.get("exportStyle").toString().equals("excel")) {
+            ExcelUtils.exportExcel(response, "宅基地使用权人信息", list, HomesteadHolderExcel.class);
+        }else{
+            ExcelUtils.exportTxt(response, "宅基地使用权人信息", list, HomesteadHolderExcel.class);
+        }
     }
 }

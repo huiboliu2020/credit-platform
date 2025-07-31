@@ -34,6 +34,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -779,6 +780,10 @@ public class BusinessService {
         page.getList().forEach(v -> {
             String shyqrdbzjhm = Convert.toStr(v.get("shyqrdbzjhm"), "");
             v.put("shyqrdbzjhm", DesensitizedUtil.idCardNum(shyqrdbzjhm, 6, shyqrdbzjhm.length() >= 18 ? 4 : 3));
+            Object nmfwdm1 = v.get("nmfwdm");
+            if (Objects.nonNull(nmfwdm1) && StringUtils.isNotEmpty(nmfwdm1.toString())) {
+                v.put("bdcqzh",nmfwdm1.toString()+"01");
+            }
         });
 
         return page;
@@ -1071,6 +1076,7 @@ public class BusinessService {
                 item.put("zjhm", DesensitizedUtil.idCardNum(zjhm2, 6, zjhm2.length() >= 18 ? 4 : 3));
                 String lxdh = Convert.toStr(item.get("lxdh"), "");
                 item.put("lxdh", DesensitizedUtil.mobilePhone(lxdh));
+                item.put("sjjyjg", "数据校验通过");
                 BeanUtils.populate(excel,item);
                 list.add(excel);
             } catch (Exception illegalAccessException) {
@@ -1126,6 +1132,11 @@ public class BusinessService {
                 // 证件号码脱敏
                 String shyqrdbzjhm = Convert.toStr(item.get("shyqrdbzjhm"), "");
                 item.put("shyqrdbzjhm", DesensitizedUtil.idCardNum(shyqrdbzjhm, 6, shyqrdbzjhm.length() >= 18 ? 4 : 3));
+                Object nmfwdm1 = item.get("nmfwdm");
+                if (Objects.nonNull(nmfwdm1) && StringUtils.isNotEmpty(nmfwdm1.toString())) {
+                    item.put("bdcqzh",nmfwdm1.toString()+"01");
+                }
+                item.put("sjjyjg", "数据校验通过");
                 BeanUtils.populate(excel,item);
                 list.add(excel);
             } catch (Exception illegalAccessException) {

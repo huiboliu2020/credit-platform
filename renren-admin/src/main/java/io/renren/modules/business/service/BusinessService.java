@@ -420,7 +420,7 @@ public class BusinessService {
             boolQueryBuilder.must(QueryBuilders.termQuery("sjly", sjly));
         }
 
-        return getMapPageData("homestead_out_homestead_base_info_df_offline_yanshi", boolQueryBuilder, params);
+        return getMapPageData("homestead_out_homestead_base_info_df_offline", boolQueryBuilder, params);
     }
 
     public List<HomesteadDTO> exportHomestead(Map<String, Object> params, HttpServletResponse response) {
@@ -462,7 +462,7 @@ public class BusinessService {
                 boolQueryBuilder.must(QueryBuilders.termQuery("sjly", sjly));
             }
 
-            List<Map<String, Object>> listMap = getMapListData("homestead_out_homestead_base_info_df_offline_yanshi", boolQueryBuilder, params);
+            List<Map<String, Object>> listMap = getMapListData("homestead_out_homestead_base_info_df_offline", boolQueryBuilder, params);
 
             List<HomesteadDTO> list = listMap.stream()
                     .map(map -> {
@@ -552,7 +552,7 @@ public class BusinessService {
             boolQueryBuilder.must(QueryBuilders.termQuery("sjly", sjly));
         }
 
-        return getMapPageData("homestead_out_house_base_info_df_offline_yanshi", boolQueryBuilder, params);
+        return getMapPageData("homestead_out_house_base_info_df_offline", boolQueryBuilder, params);
     }
 
     /**
@@ -1304,7 +1304,7 @@ public class BusinessService {
             boolQueryBuilder.must(QueryBuilders.termQuery("sjly", sjly));
         }
 
-        List<Map<String, Object>> listMap = getMapListData("homestead_out_house_base_info_df_offline_yanshi", boolQueryBuilder, params);
+        List<Map<String, Object>> listMap = getMapListData("homestead_out_house_base_info_df_offline", boolQueryBuilder, params);
 
         List<HomesteadHouseDto> list = listMap.stream()
                 .map(map -> {

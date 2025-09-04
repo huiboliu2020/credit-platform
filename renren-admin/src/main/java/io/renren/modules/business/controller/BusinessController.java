@@ -148,7 +148,11 @@ public class BusinessController {
     public void exportHomestead(@ApiIgnore @RequestParam Map<String, Object> params,@ApiIgnore HttpServletResponse response) throws Exception {
         List<HomesteadDTO> list = businessService.exportHomestead(params, response);
 
-        ExcelUtils.exportExcelToTarget(response, "宅基地信息", list, HomesteadExcel.class);
+        if (params.get("exportStyle").toString().equals("excel")) {
+            ExcelUtils.exportExcelToTarget(response, "宅基地信息", list, HomesteadExcel.class);
+        } else {
+            ExcelUtils.exportTxt(response, "宅基地信息", list, HomesteadExcel.class);
+        }
 
     }
 
@@ -171,7 +175,12 @@ public class BusinessController {
     @LogOperation("导出宅基地房屋基础信息")
     public void exporthomesteadHouse(@ApiIgnore @RequestParam Map<String, Object> params,@ApiIgnore HttpServletResponse response) throws Exception {
         List<HomesteadHouseDto> list = businessService.exporthomesteadHouse(params, response);
-        ExcelUtils.exportExcelToTarget(response, "宅基地房屋基础信息", list, HomesteadHouseExcel.class);
+
+        if (params.get("exportStyle").toString().equals("excel")) {
+            ExcelUtils.exportExcelToTarget(response, "宅基地房屋基础信息", list, HomesteadHouseExcel.class);
+        } else {
+            ExcelUtils.exportTxt(response, "宅基地房屋基础信息", list, HomesteadHouseExcel.class);
+        }
     }
 
     @GetMapping("homesteadFarmerPage")
@@ -192,7 +201,12 @@ public class BusinessController {
     public void homesteadFarmerExport(@ApiIgnore @RequestParam Map<String, Object> params,@ApiIgnore HttpServletResponse response) throws Exception {
         List<HomesteadFarmerDTO> list = businessService.homesteadFarmerExport(params, response);
 
-        ExcelUtils.exportExcelToTarget(response, "农户信息", list, HomesteadFarmerExcel.class);
+        if (params.get("exportStyle").toString().equals("excel")) {
+            ExcelUtils.exportExcelToTarget(response, "农户信息", list, HomesteadFarmerExcel.class);
+        } else {
+            ExcelUtils.exportTxt(response, "农户信息", list, HomesteadFarmerExcel.class);
+        }
+
     }
 
     @GetMapping("homesteadMemberPage")

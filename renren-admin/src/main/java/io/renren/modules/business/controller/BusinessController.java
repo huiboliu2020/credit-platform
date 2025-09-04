@@ -6,22 +6,32 @@ import io.renren.common.annotation.LogOperation;
 import io.renren.common.constant.Constant;
 import io.renren.common.page.PageData;
 import io.renren.common.utils.ExcelUtils;
+import io.renren.common.utils.QrCodeUtils;
 import io.renren.common.utils.Result;
 import io.renren.modules.business.dto.*;
 import io.renren.modules.business.excel.*;
 import io.renren.modules.business.service.BusinessService;
+import io.renren.modules.security.user.SecurityUser;
+import io.renren.modules.security.user.UserDetail;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import springfox.documentation.annotations.ApiIgnore;
 
+import javax.imageio.ImageIO;
 import javax.servlet.ServletOutputStream;
+import javax.servlet.ServletRequest;
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.awt.image.RenderedImage;
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.net.URLEncoder;
 import java.util.ArrayList;
@@ -285,5 +295,54 @@ public class BusinessController {
         }else{
             ExcelUtils.exportTxt(response, "宅基地使用权人信息", list, HomesteadHolderExcel.class);
         }
+    }
+
+    @GetMapping("getQRCode")
+    @ApiOperation("生成二维码")
+    @LogOperation("生成二维码")
+    public void getQRCode(@ApiIgnore @RequestParam Map<String, Object> params, HttpServletRequest request, HttpServletResponse response) throws Exception {
+        String farmer_id = params.get("farmer_id").toString();
+        String token = request.getHeader(Constant.TOKEN_HEADER);
+
+        //如果header中不存在token，则从参数中获取token
+        if(StringUtils.isBlank(token)){
+            token = request.getParameter(Constant.TOKEN_HEADER);
+        }
+        InputStream inputStream = QrCodeUtils.createQRcode("http://103.89.185.176:8004/#/farmer-qr_code?token="+token + "&farmer_id="+farmer_id, 120);
+//        System.out.println("http://localhost:8004/#/farmer-qr_code?token="+token + "&farmer_id="+farmer_id);
+//        InputStream inputStream = QrCodeUtils.createQRcode("http://localhost:8004/#/farmer-qr_code?token="+token + "&farmer_id="+farmer_id, 120);
+//        ImageIO.write((RenderedImage) qRcode, QrCodeUtils.FORMAT, response.getOutputStream());
+        ServletOutputStream outputStream = response.getOutputStream();
+        // 读取输入流并写入输出流
+        byte[] buffer = new byte[4096];
+        int bytesRead = -1;
+
+        while ((bytesRead = inputStream.read(buffer)) != -1) {
+            outputStream.write(buffer, 0, bytesRead);
+        }
+        // 关闭流
+        inputStream.close();
+        outputStream.flush();
+        outputStream.close();
+    }
+
+    @GetMapping("getQRresult")
+    @ApiOperation("扫二维码农户基础信息分页")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = Constant.PAGE, value = "当前页码，从1开始", paramType = "query", required = true, dataType = "int"),
+            @ApiImplicitParam(name = Constant.LIMIT, value = "每页显示记录数", paramType = "query", required = true, dataType = "int"),
+            @ApiImplicitParam(name = Constant.ORDER_FIELD, value = "排序字段", paramType = "query", dataType = "String"),
+            @ApiImplicitParam(name = Constant.ORDER, value = "排序方式，可选值(asc、desc)", paramType = "query", dataType = "String")
+    })
+    @RequiresPermissions("business:farmer:page")
+    public Result<PageData<Map<String, Object>>> getQRresult(@ApiIgnore @RequestParam Map<String, Object> params, HttpServletResponse response) throws Exception {
+        PageData<Map<String, Object>> page = businessService.farmerPage(params);
+        List<Map<String, Object>> list = page.getList();
+        if(CollectionUtils.isNotEmpty(list)) {
+            List<Map<String, Object>> mapList = new ArrayList<>();
+            mapList.add(list.get(0));
+            page.setList(mapList);
+        }
+        return new Result<PageData<Map<String, Object>>>().ok(page);
     }
 }

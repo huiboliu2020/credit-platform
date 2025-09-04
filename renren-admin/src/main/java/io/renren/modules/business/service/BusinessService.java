@@ -14,6 +14,7 @@ import io.renren.modules.business.excel.HomesteadMemberExcel;
 import io.renren.modules.util.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.lang3.ObjectUtils;
 import org.elasticsearch.action.search.SearchRequest;
 import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.client.RequestOptions;
@@ -80,7 +81,9 @@ public class BusinessService {
         if (StrUtil.isNotEmpty(phone)) {
             boolQueryBuilder.must(QueryBuilders.wildcardQuery("phone.keyword", "*" + phone + "*"));
         }
-
+        if (org.apache.commons.lang3.StringUtils.isNotEmpty(ObjectUtils.toString(params.get("farmer_id")))) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("farmer_id.keyword", params.get("farmer_id").toString()));
+        }
         PageData<Map<String, Object>> page = getMapPageData("rsr_app_farmer_base_info_df_offline", boolQueryBuilder, params);
         // 证件号码和手机号脱敏
         page.getList().forEach(v -> {

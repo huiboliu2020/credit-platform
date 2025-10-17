@@ -359,8 +359,11 @@ public class BusinessController {
             case "asset_code":
                 inputStream = QrCodeUtils.createQRcode("http://103.89.185.176:8004/#/asset-qr_code?token="+token + "&asset_code="+params.get("asset_code"), 120);
                 break;
+            case "homestead":
+                inputStream = QrCodeUtils.createQRcode("http://103.89.185.176:8004/#/homestead-qr_code?token=" + token + "&zjddm=" + params.get("zjddm"), 120);
+                break;
             default:
-
+                inputStream = QrCodeUtils.createQRcode("NULL", 120);
         }
         ServletOutputStream outputStream = response.getOutputStream();
         // 读取输入流并写入输出流

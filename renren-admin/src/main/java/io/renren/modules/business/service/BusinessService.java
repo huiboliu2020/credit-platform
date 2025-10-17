@@ -243,6 +243,10 @@ public class BusinessService {
         if (StrUtil.isNotEmpty(assetCode)) {
             boolQueryBuilder.must(QueryBuilders.wildcardQuery("asset_village_seq_code.keyword", "*" + assetCode + "*"));
         }
+        // 增加按asset_code
+        if (org.apache.commons.lang3.StringUtils.isNotEmpty(ObjectUtils.toString(params.get("asset_code")))) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("asset_code.keyword", params.get("asset_code").toString()));
+        }
 
         return getMapPageData("rsr_dm_asset_base_info_df_offline", boolQueryBuilder, params);
     }

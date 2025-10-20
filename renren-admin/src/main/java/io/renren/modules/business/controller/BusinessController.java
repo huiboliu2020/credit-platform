@@ -374,6 +374,9 @@ public class BusinessController {
             case "homestead_owner":
                 inputStream = QrCodeUtils.createQRcode("http://103.89.185.176:8004/#/owner-qr_code?token=" + token + "&suyqrdm=" + params.get("suyqrdm"), 120);
                 break;
+            case "homestead_holder":
+                inputStream = QrCodeUtils.createQRcode("http://103.89.185.176:8004/#/holder-qr_code?token=" + token + "&shyqrdm=" + params.get("shyqrdm"), 120);
+                break;
             default:
                 inputStream = QrCodeUtils.createQRcode("NULL", 120);
         }

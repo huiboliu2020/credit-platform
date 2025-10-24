@@ -248,7 +248,7 @@ public class BusinessService {
             boolQueryBuilder.must(QueryBuilders.termQuery("asset_code.keyword", params.get("asset_code").toString()));
         }
 
-        return getMapPageData("rsr_dm_asset_base_info_df_offline", boolQueryBuilder, params);
+        return getMapPageData("rsr_dm_asset_base_info_sym_df_offline", boolQueryBuilder, params);
     }
 
     /**

@@ -84,7 +84,7 @@ public class BusinessService {
         if (org.apache.commons.lang3.StringUtils.isNotEmpty(ObjectUtils.toString(params.get("farmer_id")))) {
             boolQueryBuilder.must(QueryBuilders.termQuery("farmer_id.keyword", params.get("farmer_id").toString()));
         }
-        PageData<Map<String, Object>> page = getMapPageData("rsr_app_farmer_base_info_df_offline", boolQueryBuilder, params);
+        PageData<Map<String, Object>> page = getMapPageData("rsr_app_farmer_base_info_sym_df_offline", boolQueryBuilder, params);
         // 证件号码和手机号脱敏
         page.getList().forEach(v -> {
             String idnumber2 = Convert.toStr(v.get("idnumber"), "");

@@ -360,22 +360,22 @@ public class BusinessController {
                 inputStream = QrCodeUtils.createQRcode("http://103.89.185.176:8004/#/asset-qr_code?token="+token + "&asset_code="+params.get("asset_code"), 120);
                 break;
             case "homestead":
-                inputStream = QrCodeUtils.createQRcode("http://103.89.185.176:8004/#/homestead-qr_code?token=" + token + "&zjddm=" + params.get("zjddm"), 120);
+                inputStream = QrCodeUtils.createQRcode("http://103.89.185.176:8004/#/homestead-qr_code?token=" + token + "&id=" + params.get("id"), 120);
                 break;
             case "homestead_house":
-                inputStream = QrCodeUtils.createQRcode("http://103.89.185.176:8004/#/house-qr_code?token=" + token + "&nmfwdm=" + params.get("nmfwdm"), 120);
+                inputStream = QrCodeUtils.createQRcode("http://103.89.185.176:8004/#/house-qr_code?token=" + token + "&id=" + params.get("id"), 120);
                 break;
             case "homestead_farmer":
-                inputStream = QrCodeUtils.createQRcode("http://103.89.185.176:8004/#/homestead_farmer-qr_code?token=" + token + "&nhdm=" + params.get("nhdm"), 120);
+                inputStream = QrCodeUtils.createQRcode("http://103.89.185.176:8004/#/homestead_farmer-qr_code?token=" + token + "&id=" + params.get("id"), 120);
                 break;
             case "homestead_member":
-                inputStream = QrCodeUtils.createQRcode("http://103.89.185.176:8004/#/member-qr_code?token=" + token + "&nhdm=" + params.get("nhdm") + "&xm" + params.get("xm"), 120);
+                inputStream = QrCodeUtils.createQRcode("http://103.89.185.176:8004/#/member-qr_code?token=" + token + "&id=" + params.get("id"), 120);
                 break;
             case "homestead_owner":
-                inputStream = QrCodeUtils.createQRcode("http://103.89.185.176:8004/#/owner-qr_code?token=" + token + "&suyqrdm=" + params.get("suyqrdm"), 120);
+                inputStream = QrCodeUtils.createQRcode("http://103.89.185.176:8004/#/owner-qr_code?token=" + token + "&id=" + params.get("id"), 120);
                 break;
             case "homestead_holder":
-                inputStream = QrCodeUtils.createQRcode("http://103.89.185.176:8004/#/holder-qr_code?token=" + token + "&shyqrdm=" + params.get("shyqrdm"), 120);
+                inputStream = QrCodeUtils.createQRcode("http://103.89.185.176:8004/#/holder-qr_code?token=" + token + "&id=" + params.get("id"), 120);
                 break;
             default:
                 inputStream = QrCodeUtils.createQRcode("NULL", 120);

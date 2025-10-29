@@ -200,7 +200,7 @@ public class BusinessService {
 
 
 
-            List<Map<String, Object>> listMap = getMapListData("homestead_out_household_base_info_df_offline", boolQueryBuilder, params);
+            List<Map<String, Object>> listMap = getMapListData("homestead_out_household_base_info_sym_df_offline", boolQueryBuilder, params);
 
             listMap.forEach(v -> {
                 String zjhm = Convert.toStr(v.get("hzzjhm"), "");
@@ -427,7 +427,7 @@ public class BusinessService {
             boolQueryBuilder.must(QueryBuilders.termQuery("sjly", sjly));
         }
 
-        return getMapPageData("homestead_out_homestead_base_info_df_offline", boolQueryBuilder, params);
+        return getMapPageData("homestead_out_homestead_base_info_sym_df_offline", boolQueryBuilder, params);
     }
 
     public List<HomesteadDTO> exportHomestead(Map<String, Object> params, HttpServletResponse response) {
@@ -469,7 +469,7 @@ public class BusinessService {
                 boolQueryBuilder.must(QueryBuilders.termQuery("sjly", sjly));
             }
 
-            List<Map<String, Object>> listMap = getMapListData("homestead_out_homestead_base_info_df_offline", boolQueryBuilder, params);
+            List<Map<String, Object>> listMap = getMapListData("homestead_out_homestead_base_info_sym_df_offline", boolQueryBuilder, params);
 
             List<HomesteadDTO> list = listMap.stream()
                     .map(map -> {
@@ -559,7 +559,7 @@ public class BusinessService {
             boolQueryBuilder.must(QueryBuilders.termQuery("sjly", sjly));
         }
 
-        return getMapPageData("homestead_out_house_base_info_df_offline", boolQueryBuilder, params);
+        return getMapPageData("homestead_out_house_base_info_sym_df_offline", boolQueryBuilder, params);
     }
 
     /**
@@ -618,7 +618,7 @@ public class BusinessService {
             boolQueryBuilder.must(QueryBuilders.termQuery("sjly", sjly));
         }
 
-        PageData<Map<String, Object>> page = getMapPageData("homestead_out_household_base_info_df_offline", boolQueryBuilder, params);
+        PageData<Map<String, Object>> page = getMapPageData("homestead_out_household_base_info_sym_df_offline", boolQueryBuilder, params);
         // 证件号码脱敏
         page.getList().forEach(v -> {
             String zjhm = Convert.toStr(v.get("hzzjhm"), "");
@@ -670,7 +670,7 @@ public class BusinessService {
             boolQueryBuilder.must(QueryBuilders.termQuery("sfbjtjjzzcy", sfbjtjjzzcy));
         }
 
-        PageData<Map<String, Object>> page = getMapPageData("homestead_out_household_mem_base_info_df_offline", boolQueryBuilder, params);
+        PageData<Map<String, Object>> page = getMapPageData("homestead_out_household_mem_base_info_sym_df_offline", boolQueryBuilder, params);
         // 证件号码和手机号脱敏
         page.getList().forEach(v -> {
             String zjhm2 = Convert.toStr(v.get("zjhm"), "");
@@ -726,7 +726,7 @@ public class BusinessService {
             boolQueryBuilder.must(QueryBuilders.termQuery("sfclncjtjjzz", sfclncjtjjzz));
         }
 
-        PageData<Map<String, Object>> page = getMapPageData("homestead_out_owner_base_info_df_offline", boolQueryBuilder, params);
+        PageData<Map<String, Object>> page = getMapPageData("homestead_out_owner_base_info_sym_df_offline", boolQueryBuilder, params);
         // 证件号码和手机号脱敏
         page.getList().forEach(v -> {
             String dbrzjhm2 = Convert.toStr(v.get("dbrzjhm"), "");
@@ -782,7 +782,7 @@ public class BusinessService {
             boolQueryBuilder.must(QueryBuilders.termQuery("qlrlx", qlrlx));
         }
 
-        PageData<Map<String, Object>> page = getMapPageData("homestead_out_user_base_info_df_offline", boolQueryBuilder, params);
+        PageData<Map<String, Object>> page = getMapPageData("homestead_out_user_base_info_sym_df_offline", boolQueryBuilder, params);
         // 证件号码脱敏
         page.getList().forEach(v -> {
             String shyqrdbzjhm = Convert.toStr(v.get("shyqrdbzjhm"), "");
@@ -833,6 +833,10 @@ public class BusinessService {
      * @throws IOException
      */
     private PageData<Map<String, Object>> getMapPageData(String index, BoolQueryBuilder boolQueryBuilder, Map<String, Object> params) throws IOException {
+        String id = (String) params.get("id");
+        if (StrUtil.isNotEmpty(id)) {
+            boolQueryBuilder.must(QueryBuilders.termQuery("id.keyword", id));
+        }
         List<Map<String, Object>> mapList = this.getMapList(index, boolQueryBuilder, params);
         mapList.forEach(map -> {map.put("zjdqdfs_desc", "依申请取得");
             map.put("zjdqdsj", CommonUtils.getRandomDate());
@@ -1074,7 +1078,7 @@ public class BusinessService {
         }
 
         log.info("开始");
-        List<Map<String, Object>> mapList = this.getMapListByScroll("homestead_out_household_mem_base_info_df_offline", boolQueryBuilder, params);
+        List<Map<String, Object>> mapList = this.getMapListByScroll("homestead_out_household_mem_base_info_sym_df_offline", boolQueryBuilder, params);
         mapList.forEach(item->{
             HomesteadMemberExcel excel = new HomesteadMemberExcel();
             try {
@@ -1132,7 +1136,7 @@ public class BusinessService {
             boolQueryBuilder.must(QueryBuilders.termQuery("qlrlx", qlrlx));
         }
 
-        List<Map<String, Object>> mapList = this.getMapListByScroll("homestead_out_user_base_info_df_offline", boolQueryBuilder, params);
+        List<Map<String, Object>> mapList = this.getMapListByScroll("homestead_out_user_base_info_sym_df_offline", boolQueryBuilder, params);
         mapList.stream().forEach(item->{
             try {
                 HomesteadHolderExcel excel = HomesteadHolderExcel.class.newInstance();
@@ -1219,7 +1223,7 @@ public class BusinessService {
             if (StrUtil.isNotEmpty(sfclncjtjjzz)) {
                 boolQueryBuilder.must(QueryBuilders.termQuery("sfclncjtjjzz", sfclncjtjjzz));
             }
-            List<Map<String, Object>> listMap = getMapListData("homestead_out_owner_base_info_df_offline", boolQueryBuilder, params);
+            List<Map<String, Object>> listMap = getMapListData("homestead_out_owner_base_info_sym_df_offline", boolQueryBuilder, params);
 
             // 证件号码和手机号脱敏
             listMap.forEach(v -> {
@@ -1311,7 +1315,7 @@ public class BusinessService {
             boolQueryBuilder.must(QueryBuilders.termQuery("sjly", sjly));
         }
 
-        List<Map<String, Object>> listMap = getMapListData("homestead_out_house_base_info_df_offline", boolQueryBuilder, params);
+        List<Map<String, Object>> listMap = getMapListData("homestead_out_house_base_info_sym_df_offline", boolQueryBuilder, params);
 
         List<HomesteadHouseDto> list = listMap.stream()
                 .map(map -> {
